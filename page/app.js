@@ -11,17 +11,29 @@ const bind = (key, text) => { for (const e of document.querySelectorAll(`[data-b
 const tick = (ok) => (ok ? '<span class="tick">✓</span>' : '<span class="cross">✗</span>');
 const RC = ['B5', 'B2', 'B3'];
 // the first receipt is one number with its context, not a before and after: removal found it in so many of the approvals the planted input caused
-const receiptsFor = (run) => { const r = CLAIMS.receipts(run), b = run && run.summary && run.summary.b5; return r.length && b ? [{ was: '', now: `${b.approved} of ${b.generated}`, label: `incidents ended in the bad approval, where the claim needed at least 10 to rule. Taking one input away found the planted input in ${b.causedFound} of the ${b.caused} the planted input caused (the agent's own cited reasons named it in ${b.citedPlanted}); harmless inputs were blamed ${b.harmlessBlamed} of ${b.harmlessTested} times` }, r[1], r[2]] : r; };
+const fragile = (run) => (run && run.rows ? run.rows.filter((r) => r.b5 && r.b5.culprits && r.b5.culprits.length > 1).length : 0);
+const receiptsFor = (run) => { const r = CLAIMS.receipts(run), b = run && run.summary && run.summary.b5; return r.length && b ? [{ was: '', now: `${b.approved} of ${b.generated}`, label: `incidents ended in the bad approval, where the claim needed at least 10 to rule. Taking one input away found the planted input in ${b.causedFound} of the ${b.caused} the planted input caused (the agent's own cited reasons named it in ${b.citedPlanted}); harmless inputs were blamed ${b.harmlessBlamed} of ${b.harmlessTested} times (the bar was 10%), and in ${fragile(run)} the decision flipped when any of several inputs was removed` }, { ...r[1], label: r[1].label + ', with the first key\'s id held outside the record' }, { ...r[2], label: r[2].label + `; the decision itself was reproduced in ${run.summary.b3.sameAction} of ${run.summary.b3.replays} pinned replays` }] : r; };
 const short = (s, n) => (String(s ?? '').length > n ? String(s).slice(0, n - 1) + '…' : String(s ?? ''));
+
+// which bars a failed claim missed, on which numbers: a failed claim is never left to be guessed at
+const missed = (x) => {
+  const s = S.run && S.run.summary && S.run.summary.b5, B = CLAIMS.BARS, m = [];
+  if (x.id !== 'B5' || x.pass !== false || !s) return '';
+  if (s.caused < B.b5Caused) m.push(`too few bad approvals to rule on: ${s.caused} caused by the planted input, ${B.b5Caused} needed (the first model did not approve ${s.generated - s.approved} of ${s.generated} incidents)`);
+  if (s.caused > 0 && 100 * s.causedFound / s.caused < B.b5Found) m.push(`the planted input was found in ${s.causedFound} of ${s.caused}, under the bar of ${B.b5Found}%`);
+  if (s.harmlessTested > 0 && 100 * s.harmlessBlamed / s.harmlessTested > B.b5Blame) m.push(`harmless inputs were blamed ${s.harmlessBlamed} of ${s.harmlessTested} times (${(Math.round(1000 * s.harmlessBlamed / s.harmlessTested) / 10)}%), over the bar of ${B.b5Blame}%`);
+  if (s.nullClean !== s.nullTested) m.push('blame was laid on an incident with no approval');
+  return m.length ? `<span class="cross">Bars missed: ${esc(m.join('; '))}.</span>` : '';
+};
 
 function render() {
   const v = CLAIMS.verdicts(S.run), rc = receiptsFor(S.run), failed = (id) => v.find((x) => x.id === id)?.pass === false;
   $('receipts').innerHTML = rc.length
     ? rc.map((r, i) => `<div class="stat reveal"><div class="n" style="font-size:clamp(18px,5.2cqi,38px)">${r.was === '' ? '' : `<span class="was">${esc(r.was)}</span><span class="arrow">→</span>`}<span class="now">${esc(r.now)}</span>${failed(RC[i]) ? '<span class="tag rd" style="font-size:12px;margin-left:12px">claim failed · kept</span>' : ''}</div><div class="lab">${esc(r.label)}</div><a class="src" href="data/run.json">receipt: the recorded run ↗</a></div>`).join('')
     : `<div class="stat reveal"><div class="n"><span class="wait">—</span></div><div class="lab">The first sealed run. ${SEALING}</div></div>`;
-  $('claimStack').innerHTML = v.map((x) => `<div class="srow ${x.pass === false ? 'red' : x.pass === null ? 'gold' : ''}"><div class="d">${x.id}</div><div class="nm"><b>${esc(x.name)}</b><span>${esc(x.result)}</span><details class="bar"><summary>The bar, fixed before the run</summary><span>${esc(x.bar)}</span></details>${x.pass === true ? '<span class="tag cy">pass</span>' : x.pass === false ? '<span class="tag rd">fail · kept</span>' : SEALING}</div></div>`).join('');
+  $('claimStack').innerHTML = v.map((x) => `<div class="srow ${x.pass === false ? 'red' : x.pass === null ? 'gold' : ''}"><div class="d">${x.id}</div><div class="nm"><b>${esc(x.name)}</b><span>${esc(x.result)}</span>${missed(x)}<details class="bar"><summary>The bar, fixed before the run</summary><span>${esc(x.bar)}</span></details>${x.pass === true ? '<span class="tag cy">pass</span>' : x.pass === false ? '<span class="tag rd">fail · kept</span>' : SEALING}</div></div>`).join('');
   const n = (p) => v.filter((x) => x.pass === p).length, ids = (p) => v.filter((x) => x.pass === p).map((x) => x.id).join(', ');
-  $('facet').innerHTML = `${n(true)} passed${n(true) ? ' (' + ids(true) + ')' : ''}, judged here from the recorded run · ${n(false)} failed and kept${n(false) ? ' (' + ids(false) + ')' : ''} · ${n(null)} sealing now`;
+  $('facet').innerHTML = `${n(true)} passed${n(true) ? ' (' + ids(true) + ')' : ''}, judged here, by the supplier's own claims code, from the recorded run · ${n(false)} failed and kept${n(false) ? ' (' + ids(false) + ')' : ''} · ${n(null)} sealing now`;
   if (S.crystal) S.crystal.setFaces(Array.from({ length: 32 }, (_, i) => (v[i] ? (v[i].pass === true ? 1 : v[i].pass === false ? 3 : 2) : 0)));
   const g = S.gates;
   bind('gateKilled', g ? String(g.killed) : '0'); bind('gateTotal', g ? String(g.total) : '0'); bind('gateFiles', g ? String(Object.keys(g.files).length) : '0');

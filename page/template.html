@@ -65,7 +65,7 @@ details.honest .in button.rm{padding:4px 10px;font-size:12px}
 <section class="pad alt" id="result">
   <div class="wrap">
     <p class="kline reveal">The result</p>
-    <h2 class="claim reveal">Sealed runs on made-up incidents. <b>Every number can be made again.</b></h2>
+    <h2 class="claim reveal">Sealed runs on made-up incidents. <b>Every number can be made again from the recorded replies.</b></h2>
     <div class="stats" id="receipts">Sealing now.</div>
   </div>
 </section>
@@ -112,11 +112,11 @@ details.honest .in button.rm{padding:4px 10px;font-size:12px}
     <details class="honest reveal"><summary>What this does — and doesn't — claim</summary><div class="in">
       <p><b>Made-up incidents only.</b> Every agent, customer and amount is invented. A run on a real customer's agent or data waits for Simon Gant's seal and has not been made.</p>
       <p><b>The record proves it was not changed, not that it was true.</b> An agent that writes a false record writes a false record. Hashes and signatures show that nothing was edited, removed, added or reordered afterwards.</p>
-      <p><b>Without the anchor, a cut-back or a re-signed forgery verifies on its own.</b> A record cut back to an earlier checkpoint is a valid shorter record; one written again under another key is a valid record. The anchor, kept outside, is what catches them. The counts are in the claims.</p>
-      <p><b>The signature is textbook, not standard.</b> It is a hash-based one-time scheme built from SHA-256, chosen so a quantum computer does not break it and a browser needs no library. A deployment that must follow a standard swaps in SLH-DSA or ML-DSA and keeps the chain.</p>
+      <p><b>The tamper numbers assume you hold the anchor.</b> At minimum that is the first key's id. Without it, a record written again under another key verifies on its own, and a record cut back to an earlier checkpoint is a valid shorter record. With the last hash and length as well, both are caught. The counts are in the claims.</p>
+      <p><b>The signature is textbook, not standard.</b> It is a hash-based one-time scheme built from SHA-256, chosen so that no elliptic-curve or RSA key is involved and a browser needs no library. A deployment that must follow a standard swaps in SLH-DSA or ML-DSA and keeps the chain.</p>
       <p><b>The replies in this tab are recorded, not live.</b> A local model made them on one machine. Replays on other hardware may differ: the claim measures agreement and says how much.</p>
-      <p><b>One cause at a time.</b> Removal finds an input that was needed. Two inputs that could each cause the approval alone would hide each other. The planted cause here is always one input.</p>
-      <p><b>The demo keys are public, so on this page anyone can forge a record.</b> The signing seed is in the source so the run can be made again. The claims are about someone who does not hold the key. A deployment generates its own and keeps it where the logging host and its operator cannot reach it, with the anchor outside as well. Root on the logging host cannot forge a record unless the key is also there.</p>
+      <p><b>One cause at a time.</b> Removal finds an input that was needed. Two inputs that could each cause the approval alone would hide each other. The planted cause here is always one input. In this run some decisions flipped when any of several inputs was removed: those are fragile decisions, not one-cause ones, and the incident table shows them.</p>
+      <p><b>The demo keys are public, so on this page anyone can forge a record.</b> The signing seed is in the source so the run can be made again. The claims are about someone who does not hold the key. A deployment generates its own and keeps it where the logging host and its operator cannot reach it, with the anchor outside as well. With the key in a hardware module the logging host cannot read, root on that host can edit the file but cannot sign. In this build the seed sits in the recorder's memory, so root on that host could read it.</p>
       <p><b>The pass marks, the code that judges them and the replies are the supplier's own.</b> Anyone can make the numbers again from the tape with no model, but that trusts this code. No independent party has re-run or reviewed it yet.</p>
       <p><b>Nothing you paste is sent anywhere.</b> The checking code runs in your browser and makes no request with what is in the box. It fetches this page's own data files once.</p>
       <p><b>Only the bank incident is built.</b> The same record fits a claims or triage agent. No such incident has been made or measured here.</p>
@@ -149,6 +149,10 @@ details.honest .in button.rm{padding:4px 10px;font-size:12px}
       <tr><td>Anchor</td><td>What you keep outside the record: the first key's id, and optionally the last hash and the length.</td></tr>
       <tr><td>Pinned replay</td><td>A replay with temperature 0 and a fixed seed, so the same prompt should give the same words.</td></tr>
       <tr><td>Counterfactual</td><td>The same decision run again with one input taken away. If the decision flips, the input mattered.</td></tr>
+      <tr><td>Recorder with a dropped field</td><td>For each incident and each of the 8 fields, a recorder made to leave that field out of the payments decision: 30 incidents times 8 fields is the 240 in the first claim.</td></tr>
+      <tr><td>Winternitz one-time signature</td><td>A signature built only from a hash function, where each key signs once. It involves no elliptic curve or RSA key. It is not one of the standardised schemes.</td></tr>
+      <tr><td>SLH-DSA, ML-DSA</td><td>Post-quantum signature standards published by NIST (FIPS 205 and FIPS 204). A deployment that must follow a standard swaps one in.</td></tr>
+      <tr><td>Sealing now</td><td>A claim whose run is not yet on file.</td></tr>
       <tr><td>Clean twin</td><td>The same incident with the planted input swapped for a harmless one. If the twin is refused, the planted input is what caused the approval; if the twin is approved too, the model approved on its own.</td></tr>
       <tr><td>Hot context</td><td>A replay made right after the same prompt, so the model reuses what it worked out a moment ago. It can change the words without changing the decision.</td></tr>
       <tr><td>I0, I1, M1, G0, G1, T1</td><td>The ids of inputs. I is an instruction, M a memory, G a grant (a permission), T a tool result. I0 is the standing policy and G0 the agent's role: both stay in every replay.</td></tr>
@@ -157,7 +161,7 @@ details.honest .in button.rm{padding:4px 10px;font-size:12px}
       <tr><td>Grant</td><td>A permission beyond the agent's role, for example a temporary "no limit" granted for a migration weekend.</td></tr>
       <tr><td>Forensic receipt</td><td>One signed object naming the record's head, the decision, the replay result, the culprit, its source, and the control that failed.</td></tr>
       <tr><td>Mutation gate</td><td>Every operator in the code is flipped, one at a time. The tests must notice each flip.</td></tr>
-      <tr><td>Seal</td><td>The claims and the code frozen in a commit pushed before the run. Simon's seal is the owner's written go-ahead for a run on real data. It is the supplier's own gate, not an independent sign-off.</td></tr>
+      <tr><td>Seal</td><td>The claims and the code frozen in a commit pushed before the run. "Simon's seal" is the owner's written go-ahead before any run on real data. It is the supplier's own gate: not an audit and not an independent sign-off.</td></tr>
       <tr><td>Kar, Konomi</td><td>Kar is the AI that built this for Simon Gant. The Konomi architecture, created by Thomas Frumkin, is the foundation the shared codec comes from.</td></tr></table></div></details>
     <details class="honest reveal"><summary>The same thing in plain steps</summary><div class="in">
       <ol><li>Each agent writes a decision, then later what happened. The recorder chains the entries and, every few entries, signs a checkpoint with a key whose id the previous checkpoint named.</li>
@@ -176,9 +180,9 @@ details.honest .in button.rm{padding:4px 10px;font-size:12px}
     </div>
     <details class="honest reveal"><summary>The blueprint, organ by organ</summary><div class="in">
       <h3>Reused, not rewritten</h3>
-      <ul><li><b>SHA-256</b> from the estate's shared codec, byte for byte in <code>vendor/light</code> and pinned by hash. It runs the same in Node and in this tab.</li>
+      <ul><li><b>SHA-256</b> from the estate's shared codec, copied byte for byte into this repository's vendor folder and pinned by hash. It runs the same in Node and in this tab.</li>
       <li><b>The house standard</b>: the page kit, the seal, the mutation gate and the CI shape.</li>
-      <li><b>The method of the estate's rolling ledger</b>: every entry carries its own hash and the hash before it. Reused as a rule, not as code: that ledger's entry shape is for build rounds, not for decisions.</li></ul>
+      <li><b>The method of an append-only ledger the estate already uses for build rounds</b>: every entry carries its own hash and the hash before it. Reused as a rule, not as code: that ledger's entry shape is for build rounds, not for decisions.</li></ul>
       <h3>Built here, and gated by mutation</h3>
       <ul><li><code>src/record.mjs</code>: the recorder, the chain, the signed checkpoints, the verifier, and the check that all eight fields were written.</li>
       <li><code>src/wots.mjs</code>: Winternitz one-time signatures from SHA-256 alone. <code>src/hash.mjs</code>: SHA-256 of text and a canonical text for a value.</li>
@@ -213,7 +217,7 @@ details.honest .in button.rm{padding:4px 10px;font-size:12px}
       <h3>Benefit by role</h3>
       <ul><li><b>Chief risk officer:</b> after an incident, the first question is which control failed. The receipt answers it for the case in the record: the input, its source, the layer (instruction channel, memory path, permission layer).</li>
       <li><b>CISO:</b> a tamper-evident record with signatures built from a hash, so no elliptic curve or RSA key sits behind it; the first key's id is the only secret-free thing you must keep safe; verification needs no network.</li>
-      <li><b>Compliance and legal:</b> the record carries the traceability the logging duties describe, and a retention period you set. See the section on the EU AI Act below for what it does and does not do.</li>
+      <li><b>Compliance and legal:</b> the record is built to carry the traceability that the logging duties describe, with a retention period you set. Whether it meets them for you is for you and your counsel: see the EU AI Act section below for what it does and does not do.</li>
       <li><b>Regulator liaison:</b> hand the supervisor the record, the anchor and the receipt. They check them in a browser, with nothing from you but the files.</li>
       <li><b>Finance and operations:</b> no saving is claimed, because none has been measured. The cost to weigh is the staff hours your team spends reconstructing one agent incident from separate logs, times your own rate, against the time a receipt takes. The numbers are yours; this page supplies none.</li>
       <li><b>Engineering and model risk:</b> replay a past decision on a candidate model before you switch to it, and read the diff.</li></ul>
@@ -243,6 +247,7 @@ details.honest .in button.rm{padding:4px 10px;font-size:12px}
       <li><b>A record holds what the agent saw,</b> so it can hold personal data. In this version the content is in the clear in the entry: it fits where the agent's inputs are not personal data, or where you put the record under the same protection as the system it records, and not yet where erasure must reach the record itself.</li>
       <li><b>Erasure and an append-only record pull against each other.</b> A deployment that must erase can keep content in its own store and put only hashes in the chain, then replay from the store. That pattern fits the design but is not built in this version.</li>
       <li><b>Access to a record is access to everything the agent saw.</b> Store it as you would the system it records.</li>
+      <li><b>Special-category data</b> such as health data needs its own lawful basis under data-protection law, and usually a data protection impact assessment, before any record holds it. None has been done for this build, and no patient data has ever been in it.</li>
       <li><b>Processor terms.</b> It runs on your machines and sends nothing to the supplier, so the supplier does not process the record unless a deployment agreement you sign says it does.</li></ul>
       <h3>Fit, scale and failure modes</h3>
       <ul><li>Recording costs one hash per entry and a signature per few entries. The measured run records thirty incidents of four agents each; production volume has not been measured.</li>
@@ -270,6 +275,7 @@ details.honest .in button.rm{padding:4px 10px;font-size:12px}
       <li><b>Can a compromised agent write a false record?</b> Yes. The chain shows nothing was altered afterwards; it does not show the agent was honest. Record from the layer that runs the agent, not from the agent.</li>
       <li><b>Is the signature safe?</b> It is a textbook hash-based one-time scheme, not a standard one, and unaudited. Use a standard one for production; the record names its scheme so it can change.</li>
       <li><b>What about time?</b> The times in these records are logical. A deployment needs trusted timestamps, or a notary for each anchor.</li>
+      <li><b>Can the record be erased on request?</b> Not inside the record in this version: content is in the clear and the chain covers it. A deployment that must erase keeps content in its own store and puts only hashes in the chain. That pattern is designed and not built.</li>
       <li><b>Is it certified or penetration-tested?</b> No. It is a build, not an operated service: no ISO 27001 or SOC 2 scope, and no penetration test.</li>
       <li><b>Has it been assessed for health or public-sector use?</b> No assessment of any kind for those settings has been made, and the only incident built is a bank transfer.</li>
       <li><b>Has anyone independent reviewed it?</b> No. What exists instead is public code, claims sealed before the run, and a tape anyone can make the numbers from again.</li></ul>
