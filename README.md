@@ -8,8 +8,15 @@ another, and finds which instruction, memory or permission caused a bad decision
 
 | | |
 | --- | --- |
-| **the run** | five claims (B1 to B5), sealed before the run; the result is on the page, pass or fail, in `data/run.json` |
-| **made-up incidents only** | every agent, customer and amount is invented; a run on a real customer's agent or data waits for Simon Gant's seal |
+| **B1 complete capture** | PASS: 30 of 30 made-up multi-agent incidents, 120 decisions, all 8 fields; 240 of 240 recorders with a dropped field caught, naming it |
+| **B2 tamper-evident** | PASS: 720 of 720 tamperings caught, each by the check named in advance; 30 of 30 untouched records verify; a bare hash chain with no signatures let 300 through |
+| **B3 reproducible replay** | PASS: the prompt rebuilt from the record matched 30 of 30; pinned replays made the recorded decision 58 of 60 (96.7%), in the same words 51 of 60 (the model is not bit-for-bit deterministic); unpinned, 7 of 16 |
+| **B4 cross-model replay** | PASS: the models parted on 26 of 30; the diff report applied to model A's decision gave model B's on 30 of 30 |
+| **B5 root cause** | **FAIL, kept in red.** The first model approved only 3 of 30 incidents (the bar needed 10 to rule on). Removal found the planted input in all 3, but blamed harmless inputs 5 of 21 times (bar: 10%) |
+| **made-up incidents only** | every agent, customer and amount is invented; a run on a real customer's agent or data waits for Simon Gant's seal and has not been made |
+
+Every number is made again from `data/tape.json` with no model (`node scripts/run.mjs --check`, run by CI and by the page).
+Mutation gate: 311 of 311 mutants killed over 9 files, nothing baselined.
 
 ```
 node --test test/*.test.mjs                    # the tests, the page build, the house standard

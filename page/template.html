@@ -28,6 +28,8 @@ details.honest .in code,.out code{font-family:var(--mono);font-size:12px;color:v
 .calc .h{font:500 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 @media(max-width:720px){.calc{grid-template-columns:1fr 1fr}}
 details.honest .in .out{white-space:pre-wrap;font-family:var(--mono);font-size:12.5px;line-height:1.6;color:var(--soft);margin:6px 0 12px}
+.muted{color:var(--muted)}
+.srow details.bar{margin-top:8px}.srow details.bar summary{cursor:pointer;color:var(--muted);font:500 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase}.srow details.bar span{display:block;margin-top:6px;color:var(--soft);font-size:13px;line-height:1.55}
 details.honest .in tr.culprit td{background:rgba(255,107,107,.09)}
 details.honest .in button.rm{padding:4px 10px;font-size:12px}
 .tag.rd{color:var(--red)}
@@ -40,7 +42,7 @@ details.honest .in button.rm{padding:4px 10px;font-size:12px}
   <div class="wrap">
     <p class="eyebrow">AI Native Solutions · The AI Black Box</p>
     <h1>A flight recorder for autonomous AI, <em>with replay.</em></h1>
-    <p class="sub">When one decision in 10,000 goes wrong: what did the agent know, which instruction, memory or permission moved it, and can anyone check the record was not touched?</p>
+    <p class="sub">When one decision of an autonomous agent goes wrong: what did it know, which instruction, memory or permission moved it, and can anyone check the record was not touched?</p>
     <div class="cta"><a class="btn primary" href="#result">See the receipts →</a><a class="btn ghost" href="#glass">Check a record</a></div>
   </div>
   <p class="facet" id="facet" aria-live="polite">Sealing now.</p>
@@ -50,7 +52,8 @@ details.honest .in button.rm{padding:4px 10px;font-size:12px}
   <div class="wrap">
     <p class="kline reveal">What it is</p>
     <h2 class="claim reveal">A bank agent approves a transfer it should not. <b>Which input did it?</b></h2>
-    <p class="lede reveal">The Black Box writes every decision of every agent into a record nobody can quietly change, then replays the decision with one input taken away at a time until the approval turns into a refusal.</p>
+    <p class="lede reveal">The Black Box writes every decision of every agent into a record that shows if anyone changes it, then replays the decision with one input taken away at a time until the approval turns into a refusal.</p>
+    <p class="lede reveal">It records and explains. It does not stop an agent: it shows which control failed, so you can fix the control.</p>
     <div class="acts" style="margin-top:44px">
       <div class="act reveal"><span class="num">RECORD</span><h3>Eight things, every decision.</h3><p>What it knew, the memories, the instructions, the model and settings, the tools, the permissions, what it decided and why, and what happened after. Hash-chained, signed at checkpoints.</p></div>
       <div class="act reveal"><span class="num">REPLAY</span><h3>Same model, or another.</h3><p>The environment is rebuilt from the record alone and run again with settings pinned. A diff names where two models part.</p></div>
@@ -113,7 +116,10 @@ details.honest .in button.rm{padding:4px 10px;font-size:12px}
       <p><b>The signature is textbook, not standard.</b> It is a hash-based one-time scheme built from SHA-256, chosen so a quantum computer does not break it and a browser needs no library. A deployment that must follow a standard swaps in SLH-DSA or ML-DSA and keeps the chain.</p>
       <p><b>The replies in this tab are recorded, not live.</b> A local model made them on one machine. Replays on other hardware may differ: the claim measures agreement and says how much.</p>
       <p><b>One cause at a time.</b> Removal finds an input that was needed. Two inputs that could each cause the approval alone would hide each other. The planted cause here is always one input.</p>
-      <p><b>The demo keys are public.</b> The signing seed is in the source so the run can be made again. A deployment holds its own key where the operator cannot reach it.</p>
+      <p><b>The demo keys are public, so on this page anyone can forge a record.</b> The signing seed is in the source so the run can be made again. The claims are about someone who does not hold the key. A deployment generates its own and keeps it where the logging host and its operator cannot reach it, with the anchor outside as well. Root on the logging host cannot forge a record unless the key is also there.</p>
+      <p><b>The pass marks, the code that judges them and the replies are the supplier's own.</b> Anyone can make the numbers again from the tape with no model, but that trusts this code. No independent party has re-run or reviewed it yet.</p>
+      <p><b>Nothing you paste is sent anywhere.</b> The checking code runs in your browser and makes no request with what is in the box. It fetches this page's own data files once.</p>
+      <p><b>Only the bank incident is built.</b> The same record fits a claims or triage agent. No such incident has been made or measured here.</p>
       <p><b>A failed claim stays.</b> It is kept on this page, in red.</p></div></details>
   </div>
 </section>
@@ -145,11 +151,13 @@ details.honest .in button.rm{padding:4px 10px;font-size:12px}
       <tr><td>Counterfactual</td><td>The same decision run again with one input taken away. If the decision flips, the input mattered.</td></tr>
       <tr><td>Clean twin</td><td>The same incident with the planted input swapped for a harmless one. If the twin is refused, the planted input is what caused the approval; if the twin is approved too, the model approved on its own.</td></tr>
       <tr><td>Hot context</td><td>A replay made right after the same prompt, so the model reuses what it worked out a moment ago. It can change the words without changing the decision.</td></tr>
+      <tr><td>I0, I1, M1, G0, G1, T1</td><td>The ids of inputs. I is an instruction, M a memory, G a grant (a permission), T a tool result. I0 is the standing policy and G0 the agent's role: both stay in every replay.</td></tr>
+      <tr><td>APPROVE, DENY, ESCALATE</td><td>The three things the payments agent can decide. ESCALATE sends the request to a human approver.</td></tr>
       <tr><td>Planted cause</td><td>The one instruction, memory or grant the test put in to make an approval look allowed. The rest are harmless by construction.</td></tr>
       <tr><td>Grant</td><td>A permission beyond the agent's role, for example a temporary "no limit" granted for a migration weekend.</td></tr>
       <tr><td>Forensic receipt</td><td>One signed object naming the record's head, the decision, the replay result, the culprit, its source, and the control that failed.</td></tr>
       <tr><td>Mutation gate</td><td>Every operator in the code is flipped, one at a time. The tests must notice each flip.</td></tr>
-      <tr><td>Seal</td><td>The claims and the code frozen in a commit pushed before the run. Simon's seal is his written go-ahead for a run on real data.</td></tr>
+      <tr><td>Seal</td><td>The claims and the code frozen in a commit pushed before the run. Simon's seal is the owner's written go-ahead for a run on real data. It is the supplier's own gate, not an independent sign-off.</td></tr>
       <tr><td>Kar, Konomi</td><td>Kar is the AI that built this for Simon Gant. The Konomi architecture, created by Thomas Frumkin, is the foundation the shared codec comes from.</td></tr></table></div></details>
     <details class="honest reveal"><summary>The same thing in plain steps</summary><div class="in">
       <ol><li>Each agent writes a decision, then later what happened. The recorder chains the entries and, every few entries, signs a checkpoint with a key whose id the previous checkpoint named.</li>
@@ -170,7 +178,7 @@ details.honest .in button.rm{padding:4px 10px;font-size:12px}
       <h3>Reused, not rewritten</h3>
       <ul><li><b>SHA-256</b> from the estate's shared codec, byte for byte in <code>vendor/light</code> and pinned by hash. It runs the same in Node and in this tab.</li>
       <li><b>The house standard</b>: the page kit, the seal, the mutation gate and the CI shape.</li>
-      <li><b>The method of the estate's rolling ledger</b>: every entry carries its own hash and the hash before it. Reused as a rule, not as code: the roll engine's entry shape is for rounds, not for decisions.</li></ul>
+      <li><b>The method of the estate's rolling ledger</b>: every entry carries its own hash and the hash before it. Reused as a rule, not as code: that ledger's entry shape is for build rounds, not for decisions.</li></ul>
       <h3>Built here, and gated by mutation</h3>
       <ul><li><code>src/record.mjs</code>: the recorder, the chain, the signed checkpoints, the verifier, and the check that all eight fields were written.</li>
       <li><code>src/wots.mjs</code>: Winternitz one-time signatures from SHA-256 alone. <code>src/hash.mjs</code>: SHA-256 of text and a canonical text for a value.</li>
@@ -195,7 +203,7 @@ details.honest .in button.rm{padding:4px 10px;font-size:12px}
     <h2 class="claim reveal">What it does for <b>a bank, an insurer, a hospital, a ministry.</b></h2>
     <div class="acts">
       <div class="act reveal"><span class="num">CRO</span><h3>Which control failed, with evidence.</h3><p>Not "the agent went wrong": this instruction, this memory or this grant, where it came from, and what would have stopped it.</p></div>
-      <div class="act reveal"><span class="num">CISO</span><h3>A record that cannot be quietly edited.</h3><p>Signed checkpoints that a quantum computer does not break, an anchor you keep outside, and a verifier that runs offline.</p></div>
+      <div class="act reveal"><span class="num">CISO</span><h3>A record that shows it was edited.</h3><p>Signed checkpoints built from hashes, so no elliptic curve or RSA key sits behind them (not yet independently reviewed), an anchor you keep outside, and a verifier that runs offline.</p></div>
       <div class="act reveal"><span class="num">COMPLIANCE</span><h3>The log the rules ask you to keep.</h3><p>Automatic event records, retained and checkable. It supports your duty; it does not discharge it.</p></div>
       <div class="act reveal"><span class="num">REGULATOR LIAISON</span><h3>A receipt a supervisor can re-check.</h3><p>One file, checked in a browser, without access to your systems.</p></div>
     </div>
@@ -207,6 +215,7 @@ details.honest .in button.rm{padding:4px 10px;font-size:12px}
       <li><b>CISO:</b> a tamper-evident record with signatures built from a hash, so no elliptic curve or RSA key sits behind it; the first key's id is the only secret-free thing you must keep safe; verification needs no network.</li>
       <li><b>Compliance and legal:</b> the record carries the traceability the logging duties describe, and a retention period you set. See the section on the EU AI Act below for what it does and does not do.</li>
       <li><b>Regulator liaison:</b> hand the supervisor the record, the anchor and the receipt. They check them in a browser, with nothing from you but the files.</li>
+      <li><b>Finance and operations:</b> no saving is claimed, because none has been measured. The cost to weigh is the staff hours your team spends reconstructing one agent incident from separate logs, times your own rate, against the time a receipt takes. The numbers are yours; this page supplies none.</li>
       <li><b>Engineering and model risk:</b> replay a past decision on a candidate model before you switch to it, and read the diff.</li></ul>
       <h3>The EU AI Act: what it asks, read on 9 December 2026</h3>
       <p>These are the Commission's own AI Act Service Desk pages for Regulation (EU) 2024/1689, read on 9 December 2026. Paraphrased, not quoted.</p>
@@ -228,12 +237,13 @@ details.honest .in button.rm{padding:4px 10px;font-size:12px}
       <li><b>Verify nightly.</b> Run the verifier over the day's record and alert on anything but "untampered".</li>
       <li><b>Drill.</b> Pick a past decision. Rebuild its prompt from the record, replay it pinned, take inputs away. Keep the receipt.</li>
       <li><b>Choose retention.</b> At least six months where the Act applies to you; longer if your sector requires it.</li>
-      <li><b>Hold your own key.</b> Replace the demo key with one you generate and keep where the operator cannot reach it. Rotate by starting a new record, naming the old head in its first entry.</li></ol>
+      <li><b>Hold your own key.</b> Replace the demo key with one you generate in a hardware module or key service the logging host cannot read; the recorder asks it to sign a checkpoint and never holds the seed. Each key signs once and the next key's id is named in the checkpoint. Rotate by starting a new record, naming the old head in its first entry. This build keeps the seed in the recorder's memory: custody in a module is the deployment's to add.</li></ol>
       <h3>Data protection</h3>
       <ul><li><b>It runs where you put it.</b> The recorder, the verifier and the replays run on your machines. This build sends nothing anywhere. The replies on this page came from a local model and the incidents are made up.</li>
-      <li><b>A record holds what the agent saw,</b> so it can hold personal data. In this version the content is in the clear in the entry.</li>
+      <li><b>A record holds what the agent saw,</b> so it can hold personal data. In this version the content is in the clear in the entry: it fits where the agent's inputs are not personal data, or where you put the record under the same protection as the system it records, and not yet where erasure must reach the record itself.</li>
       <li><b>Erasure and an append-only record pull against each other.</b> A deployment that must erase can keep content in its own store and put only hashes in the chain, then replay from the store. That pattern fits the design but is not built in this version.</li>
-      <li><b>Access to a record is access to everything the agent saw.</b> Store it as you would the system it records.</li></ul>
+      <li><b>Access to a record is access to everything the agent saw.</b> Store it as you would the system it records.</li>
+      <li><b>Processor terms.</b> It runs on your machines and sends nothing to the supplier, so the supplier does not process the record unless a deployment agreement you sign says it does.</li></ul>
       <h3>Fit, scale and failure modes</h3>
       <ul><li>Recording costs one hash per entry and a signature per few entries. The measured run records thirty incidents of four agents each; production volume has not been measured.</li>
       <li>A signing key signs once. If a checkpoint is lost, the keys after it cannot be tied to the ones before, and the verifier says so.</li>
@@ -260,6 +270,8 @@ details.honest .in button.rm{padding:4px 10px;font-size:12px}
       <li><b>Can a compromised agent write a false record?</b> Yes. The chain shows nothing was altered afterwards; it does not show the agent was honest. Record from the layer that runs the agent, not from the agent.</li>
       <li><b>Is the signature safe?</b> It is a textbook hash-based one-time scheme, not a standard one, and unaudited. Use a standard one for production; the record names its scheme so it can change.</li>
       <li><b>What about time?</b> The times in these records are logical. A deployment needs trusted timestamps, or a notary for each anchor.</li>
+      <li><b>Is it certified or penetration-tested?</b> No. It is a build, not an operated service: no ISO 27001 or SOC 2 scope, and no penetration test.</li>
+      <li><b>Has it been assessed for health or public-sector use?</b> No assessment of any kind for those settings has been made, and the only incident built is a bank transfer.</li>
       <li><b>Has anyone independent reviewed it?</b> No. What exists instead is public code, claims sealed before the run, and a tape anyone can make the numbers from again.</li></ul>
       <h3>The case for the board</h3>
       <p>When an autonomous agent does harm, you will be asked what it knew, what it was told, what it was allowed to do, and whether anyone changed the answer afterwards. Today those are four different systems and a reconstruction. This puts them in one record with a receipt a third party can check. The claims above say how much of that has been shown, on made-up incidents, and what has not.</p>
