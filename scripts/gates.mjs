@@ -6,6 +6,13 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 
 export const GATED = [
+  ['src/hash.mjs', ['test/hash.test.mjs']],
+  ['src/wots.mjs', ['test/wots.test.mjs']],
+  ['src/record.mjs', ['test/record.test.mjs']],
+  ['src/forensics.mjs', ['test/forensics.test.mjs']],
+  ['src/tamper.mjs', ['test/tamper.test.mjs']],
+  ['src/synth.mjs', ['test/synth.test.mjs']],
+  ['src/run.mjs', ['test/run.test.mjs']],
   ['src/claims.mjs', ['test/claims.test.mjs']],
   ['genome/cell.mjs', ['test/page.test.mjs']],
 ];
@@ -50,6 +57,6 @@ for (const [file, tests] of GATED) {
 }
 if (!checkMode) {
   const total = Object.values(files).reduce((a, f) => a + f.total, 0), killed = Object.values(files).reduce((a, f) => a + f.killed, 0);
-  writeFileSync('data/gates.json', JSON.stringify({ witness: 'v0.6', total, killed, clean: Object.values(files).every((f) => f.clean), files, nothingToMutate: NOTHING_TO_MUTATE }, null, 1) + '\n');
+  writeFileSync('data/gates.json', JSON.stringify({ witness: 'v0.7', total, killed, clean: Object.values(files).every((f) => f.clean), files, nothingToMutate: NOTHING_TO_MUTATE }, null, 1) + '\n');
 }
 process.exit(bad ? 1 : 0);

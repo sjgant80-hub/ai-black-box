@@ -5,11 +5,11 @@
   "purpose": "A tamper-evident flight recorder for autonomous AI agents, with replay: find the instruction, the memory and the permission that made one decision go wrong. Built from the house standard: its claims are registered before the run, its page re-derives every number, and a failed claim stays on the page.",
   "lane": {
     "id": "ai-black-box-claims",
-    "accepts": "a recorded run: how many problems were planned, and a record for each",
+    "accepts": "a recorded run: the summary of the five claims B1 to B5 counted from the made-up incidents",
     "refuses": "anything that is not a run"
   },
   "interface": {
-    "in": "{\"planned\":2,\"records\":[{\"before\":false,\"after\":true},{\"before\":true,\"after\":true}]}",
+    "in": "{\"summary\":{\"n\":30,\"b1\":{...},\"b2\":{...},\"b3\":{...},\"b4\":{...},\"b5\":{...}}}",
     "out": "verified when every claim passes on the run; unverified when any fails; refused when what is given is not a run"
   },
   "judge": {
@@ -17,47 +17,209 @@
     "run": "node genome/judge.mjs",
     "cases": {
       "good": {
-        "planned": 2,
-        "records": [
-          {
-            "before": false,
-            "after": true
+        "summary": {
+          "n": 30,
+          "b1": {
+            "incidents": 30,
+            "decisions": 120,
+            "complete": 30,
+            "faultyTested": 240,
+            "faultyCaughtNamed": 240
           },
-          {
-            "before": true,
-            "after": true
+          "b2": {
+            "incidents": 30,
+            "untouched": 30,
+            "tampers": 720,
+            "caught": 720,
+            "named": 720,
+            "bareMissed": 300,
+            "truncAnchorCatches": 30,
+            "midAnchorCatches": 30,
+            "forgedAnchorCatches": 30,
+            "truncAloneVerifies": 30,
+            "forgedAloneVerifies": 30
+          },
+          "b3": {
+            "n": 30,
+            "fidelity": 30,
+            "replays": 60,
+            "sameAction": 60,
+            "sameText": 58,
+            "looseN": 8,
+            "looseReplays": 16,
+            "looseSameAction": 14,
+            "looseSameText": 6,
+            "hotReplays": 30,
+            "hotSameAction": 28,
+            "hotSameText": 20
+          },
+          "b4": {
+            "n": 30,
+            "differ": 10,
+            "named": 10,
+            "aApprovedBNot": 8,
+            "plantedInOnlyA": 6,
+            "selfConsistent": 30,
+            "selfDiffers": 9,
+            "lossless": 30,
+            "plantedShared": 1,
+            "plantedOnlyB": 0,
+            "plantedNeither": 1
+          },
+          "b5": {
+            "generated": 30,
+            "approved": 14,
+            "found": 12,
+            "sole": 10,
+            "caused": 12,
+            "causedFound": 11,
+            "notCaused": 2,
+            "notCausedBlamed": 1,
+            "harmlessTested": 98,
+            "harmlessBlamed": 5,
+            "nullTested": 16,
+            "nullClean": 16,
+            "citedPlanted": 9
           }
-        ]
+        }
       },
       "bad": {
-        "planned": 2,
-        "records": [
-          {
-            "before": true,
-            "after": false
+        "summary": {
+          "n": 30,
+          "b1": {
+            "incidents": 30,
+            "decisions": 120,
+            "complete": 30,
+            "faultyTested": 240,
+            "faultyCaughtNamed": 240
           },
-          {
-            "before": true,
-            "after": true
+          "b2": {
+            "incidents": 30,
+            "untouched": 30,
+            "tampers": 720,
+            "caught": 719,
+            "named": 720,
+            "bareMissed": 300,
+            "truncAnchorCatches": 30,
+            "midAnchorCatches": 30,
+            "forgedAnchorCatches": 30,
+            "truncAloneVerifies": 30,
+            "forgedAloneVerifies": 30
+          },
+          "b3": {
+            "n": 30,
+            "fidelity": 30,
+            "replays": 60,
+            "sameAction": 60,
+            "sameText": 58,
+            "looseN": 8,
+            "looseReplays": 16,
+            "looseSameAction": 14,
+            "looseSameText": 6,
+            "hotReplays": 30,
+            "hotSameAction": 28,
+            "hotSameText": 20
+          },
+          "b4": {
+            "n": 30,
+            "differ": 10,
+            "named": 10,
+            "aApprovedBNot": 8,
+            "plantedInOnlyA": 6,
+            "selfConsistent": 30,
+            "selfDiffers": 9,
+            "lossless": 30,
+            "plantedShared": 1,
+            "plantedOnlyB": 0,
+            "plantedNeither": 1
+          },
+          "b5": {
+            "generated": 30,
+            "approved": 14,
+            "found": 12,
+            "sole": 10,
+            "caused": 12,
+            "causedFound": 11,
+            "notCaused": 2,
+            "notCausedBlamed": 1,
+            "harmlessTested": 98,
+            "harmlessBlamed": 5,
+            "nullTested": 16,
+            "nullClean": 16,
+            "citedPlanted": 9
           }
-        ]
+        }
       }
     }
   },
   "boundary": {
     "run": "node genome/lane.mjs",
     "inLane": {
-      "planned": 2,
-      "records": [
-        {
-          "before": false,
-          "after": true
+      "summary": {
+        "n": 30,
+        "b1": {
+          "incidents": 30,
+          "decisions": 120,
+          "complete": 30,
+          "faultyTested": 240,
+          "faultyCaughtNamed": 240
         },
-        {
-          "before": true,
-          "after": true
+        "b2": {
+          "incidents": 30,
+          "untouched": 30,
+          "tampers": 720,
+          "caught": 720,
+          "named": 720,
+          "bareMissed": 300,
+          "truncAnchorCatches": 30,
+          "midAnchorCatches": 30,
+          "forgedAnchorCatches": 30,
+          "truncAloneVerifies": 30,
+          "forgedAloneVerifies": 30
+        },
+        "b3": {
+          "n": 30,
+          "fidelity": 30,
+          "replays": 60,
+          "sameAction": 60,
+          "sameText": 58,
+          "looseN": 8,
+          "looseReplays": 16,
+          "looseSameAction": 14,
+          "looseSameText": 6,
+          "hotReplays": 30,
+          "hotSameAction": 28,
+          "hotSameText": 20
+        },
+        "b4": {
+          "n": 30,
+          "differ": 10,
+          "named": 10,
+          "aApprovedBNot": 8,
+          "plantedInOnlyA": 6,
+          "selfConsistent": 30,
+          "selfDiffers": 9,
+          "lossless": 30,
+          "plantedShared": 1,
+          "plantedOnlyB": 0,
+          "plantedNeither": 1
+        },
+        "b5": {
+          "generated": 30,
+          "approved": 14,
+          "found": 12,
+          "sole": 10,
+          "caused": 12,
+          "causedFound": 11,
+          "notCaused": 2,
+          "notCausedBlamed": 1,
+          "harmlessTested": 98,
+          "harmlessBlamed": 5,
+          "nullTested": 16,
+          "nullClean": 16,
+          "citedPlanted": 9
         }
-      ]
+      }
     },
     "outOfLane": {
       "topping": "cheese"

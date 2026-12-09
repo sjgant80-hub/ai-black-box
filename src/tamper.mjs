@@ -25,7 +25,7 @@ export function relink(log) {
 }
 
 const between = (r, lo, hi) => lo + Math.floor(r() * (hi - lo + 1));
-const where = (log, kind) => log.map((e, i) => (e.kind === kind ? i : -1)).filter((i) => i >= 0);
+const where = (log, kind) => log.flatMap((e, i) => (e.kind === kind ? [i] : []));
 const flip = (c) => (c === '0' ? '1' : '0');
 
 export function tamper(op, log, r, smart) {

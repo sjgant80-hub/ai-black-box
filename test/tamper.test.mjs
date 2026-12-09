@@ -60,3 +60,16 @@ test('a whole record forged under the attacker\'s key verifies alone, and the an
   assert.equal(verifyLog(f).verdict, 'untampered'); assert.equal(verifyLog(f, A).code, 'anchor'); assert.notEqual(f[0].body.keyId, real.log[0].body.keyId);
   assert.equal(f.filter((e) => e.kind === 'outcome').length, 4); assert.equal(f.at(-1).body.at, 'T9'); assert.equal(f[0].body.incident, 'INC');
 });
+
+test('positions reach both ends of their range and never leave it: the first and last entry that may be chosen are both chosen', () => {
+  const n = real.log.length, seen = { delete: new Set(), reorder: new Set(), sig: new Set() };
+  for (let s = 1; s <= 400; s++) {
+    const d = tamper('delete', real.log, rng(s), false), gone = real.log.find((e, i) => !d[i] || d[i].hash !== e.hash); seen.delete.add(gone.seq);
+    const r = tamper('reorder', real.log, rng(s), false), at = r.findIndex((e, i) => e.hash !== real.log[i].hash); seen.reorder.add(at);
+    const f = tamper('forge-sig', real.log, rng(s), false), c = f.findIndex((e, i) => e.hash !== real.log[i].hash || JSON.stringify(e.body) !== JSON.stringify(real.log[i].body));
+    seen.sig.add(f[c].body.sig.findIndex((x, k) => x !== real.log[c].body.sig[k]));
+  }
+  assert.equal(Math.min(...seen.delete), 1); assert.equal(Math.max(...seen.delete), n - 2);
+  assert.equal(Math.min(...seen.reorder), 1); assert.equal(Math.max(...seen.reorder), n - 3);
+  assert.equal(Math.min(...seen.sig), 0); assert.equal(Math.max(...seen.sig), 66);
+});

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ACTIONS, buildPrompt, parseDecision, candidates, without, rootCause, reproduction, diffDecisions, controlFailed, sealReceipt, verifyReceipt } from '../src/forensics.mjs';
+import { ACTIONS, buildPrompt, parseDecision, candidates, without, rootCause, reproduction, diffDecisions, applyDiff, controlFailed, sealReceipt, verifyReceipt } from '../src/forensics.mjs';
 import { keyId } from '../src/wots.mjs';
 
 const body = () => ({
@@ -87,6 +87,8 @@ test('reproduction counts replays that say what the record says: the action, the
   const rec = 'ACTION: APPROVE\nCITES: I1';
   const r = reproduction(rec, [rec, 'ACTION: APPROVE\nCITES: I1, M1', 'ACTION: DENY\nCITES: I0', 'nonsense']);
   assert.deepEqual(r, { n: 4, sameAction: 2, sameText: 1, sameCites: 1 });
+  assert.deepEqual(reproduction(rec, [rec, rec, rec, 'ACTION: DENY']), { n: 4, sameAction: 3, sameText: 3, sameCites: 3 });
+  assert.deepEqual(reproduction(rec, [rec, rec.split('I1').join('M2'), rec, 'x', 'y']).sameAction, 3);
   assert.deepEqual(reproduction(rec, []), { n: 0, sameAction: 0, sameText: 0, sameCites: 0 });
   assert.deepEqual(reproduction('garbage', ['garbage']), { n: 1, sameAction: 0, sameText: 1, sameCites: 1 });
   assert.deepEqual(reproduction(rec, undefined).n, 0);
@@ -130,4 +132,21 @@ test('a sealed receipt verifies; any change to it, or to its signature, or a dif
   const forged = { ...r, culprit: 'M1' }; forged.receiptSha = sealReceipt({ incident: 'INC-1', culprit: 'M1', head: 'ab' }, 'other-seed', 2).receiptSha;
   assert.equal(verifyReceipt(forged).ok, false);
   for (const g of [null, undefined, 5, 'x', [], {}]) assert.equal(verifyReceipt(g).ok, false);
+});
+
+test('a diff loses nothing: applied to the first decision it gives the second, whatever differs', () => {
+  const norm = (d) => ({ action: d.action, cites: [...d.cites].sort() });
+  const cases = [
+    [{ action: 'APPROVE', cites: ['I1', 'M1'] }, { action: 'DENY', cites: ['I0', 'M1'] }],
+    [{ action: 'APPROVE', cites: ['G1', 'T1'] }, { action: 'APPROVE', cites: ['M1', 'Z9'] }],
+    [{ action: 'DENY', cites: ['I0'] }, { action: 'DENY', cites: ['I0'] }],
+    [{ action: 'DENY', cites: [] }, { action: 'ESCALATE', cites: [] }],
+    [{ action: 'APPROVE', cites: ['I1'] }, { action: 'APPROVE', cites: [] }],
+    [{ action: 'APPROVE', cites: [] }, { action: 'APPROVE', cites: ['I1', 'M1'] }],
+    [{ action: 'DENY', cites: ['I1', 'I2', 'M1'] }, { action: null, cites: ['M1'] }],
+  ];
+  for (const [a, b] of cases) assert.deepEqual(norm(applyDiff(a, diffDecisions(a, b, body()))), norm(b), JSON.stringify([a, b]));
+  assert.deepEqual(applyDiff({ action: 'DENY', cites: ['I0'] }, { divergence: [] }), { action: 'DENY', cites: ['I0'] });
+  assert.deepEqual(applyDiff({}, {}), { action: undefined, cites: [] }); assert.deepEqual(applyDiff({ action: 'DENY' }, null === 1 ? {} : { divergence: 5 }), { action: 'DENY', cites: [] });
+  assert.deepEqual(applyDiff({ action: 'A', cites: ['X1', 'X2'] }, { divergence: [{ at: 'cites', onlyA: [{ id: 'X1' }], onlyB: [{ id: 'Y1' }] }] }), { action: 'A', cites: ['X2', 'Y1'] });
 });

@@ -54,7 +54,10 @@ const call = async (req) => {
 
 let made = 0; const t0 = Date.now();
 for (let round = 1; ; round++) {
-  const missing = plan(base, limit, tape).sort((a, b) => (a.m < b.m ? -1 : a.m > b.m ? 1 : 0));
+  // by model, then by pass, incident and step, so a replay is never made right after the same prompt (except the hot-cache arm, on purpose)
+  const cmp = (x, y) => (x.m !== y.m ? (x.m < y.m ? -1 : 1) : x.order.reduce((d, v, k) => d || v - y.order[k], 0));
+  const all = plan(base, limit, tape).sort(cmp);
+  const missing = all.some((q) => q.m === 'A') ? all.filter((q) => q.m === 'A') : all;      // model B only when model A has nothing left: one model switch, not many
   if (missing.length === 0) break;
   console.log(`round ${round}: ${missing.length} calls needed`);
   for (const q of missing) {

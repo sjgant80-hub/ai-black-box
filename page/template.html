@@ -4,57 +4,272 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The AI Black Box</title>
-<meta name="description" content="A tamper-evident flight recorder for autonomous AI agents, with replay: find the instruction, the memory and the permission that made one decision go wrong. Every number is a sealed receipt you can re-derive in your browser.">
+<meta name="description" content="A tamper-evident flight recorder for autonomous AI agents, with replay: record every decision, check the record was not touched, replay it on the same model or another, and find the instruction, memory or permission that made one decision go wrong. Made-up incidents only.">
 <meta name="theme-color" content="#02070c">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
 /*HOUSE_CSS*/
+details.honest .in h3{font:500 12px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--cyan);margin:22px 0 8px}
+details.honest .in ol,details.honest .in ul{margin:0 0 10px;padding-left:20px}details.honest .in li{margin:0 0 6px}
+details.honest .in table{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0 12px}
+details.honest .in th,details.honest .in td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line2);padding:8px 8px 8px 0}
+details.honest .in th{font:500 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+details.honest .in code,.out code{font-family:var(--mono);font-size:12px;color:var(--cyan)}
+.steps{counter-reset:s;list-style:none;margin:30px 0 0;padding:0;max-width:760px}
+.steps li{counter-increment:s;position:relative;padding:14px 0 14px 54px;border-bottom:1px solid var(--line2);color:var(--soft);font-size:15px;line-height:1.55}
+.steps li::before{content:counter(s);position:absolute;left:0;top:12px;width:34px;height:34px;border-radius:50%;border:1px solid var(--cyan);color:var(--cyan);font:600 14px/32px var(--mono);text-align:center}
+.steps li b{color:var(--ink)}
+.diagram{display:block;width:100%;max-width:880px;height:auto;margin:30px auto 0}
+.glass .out{white-space:pre-wrap;font-family:var(--mono);font-size:12.5px;line-height:1.6;min-height:24px}
+.glass .row{flex-wrap:wrap;gap:10px}
+.tick{color:var(--cyan)}.cross{color:var(--red)}
+.calc{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:6px 10px;font-size:13px;align-items:center;margin:8px 0 12px}
+.calc input{width:100%;background:#02070c;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:7px 8px;font:500 13px var(--mono)}
+.calc .h{font:500 11px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+@media(max-width:720px){.calc{grid-template-columns:1fr 1fr}}
+details.honest .in .out{white-space:pre-wrap;font-family:var(--mono);font-size:12.5px;line-height:1.6;color:var(--soft);margin:6px 0 12px}
+details.honest .in tr.culprit td{background:rgba(255,107,107,.09)}
+details.honest .in button.rm{padding:4px 10px;font-size:12px}
+.tag.rd{color:var(--red)}
 </style>
 </head>
 <body>
 <header class="hero" id="top">
-  <canvas id="crystal" role="img" aria-label="A crystal of 32 faces. Each lit face is one of this build's claims: cyan when it passed, red when it failed, gold while it is still being sealed."></canvas>
+  <canvas id="crystal" role="img" aria-label="A crystal of 32 faces. Each lit face is one of this build's claims: cyan when it passed, red when it failed, gold while it is sealed and waiting. Point at a face to read its claim."></canvas>
   <div class="hero-shade"></div>
   <div class="wrap">
     <p class="eyebrow">AI Native Solutions · The AI Black Box</p>
-    <h1>The AI Black Box, <em>proven.</em></h1>
-    <p class="sub">A tamper-evident flight recorder for autonomous AI agents, with replay: find the instruction, the memory and the permission that made one decision go wrong.</p>
-    <div class="cta"><a class="btn primary" href="#result">See the result →</a><a class="btn ghost" href="#glass">Judge it yourself</a></div>
+    <h1>A flight recorder for autonomous AI, <em>with replay.</em></h1>
+    <p class="sub">When one decision in 10,000 goes wrong: what did the agent know, which instruction, memory or permission moved it, and can anyone check the record was not touched?</p>
+    <div class="cta"><a class="btn primary" href="#result">See the receipts →</a><a class="btn ghost" href="#glass">Check a record</a></div>
   </div>
   <p class="facet" id="facet" aria-live="polite">Sealing now.</p>
 </header>
 
-<section class="pad" id="result">
+<section class="pad" id="what">
+  <div class="wrap">
+    <p class="kline reveal">What it is</p>
+    <h2 class="claim reveal">A bank agent approves a transfer it should not. <b>Which input did it?</b></h2>
+    <p class="lede reveal">The Black Box writes every decision of every agent into a record nobody can quietly change, then replays the decision with one input taken away at a time until the approval turns into a refusal.</p>
+    <div class="acts" style="margin-top:44px">
+      <div class="act reveal"><span class="num">RECORD</span><h3>Eight things, every decision.</h3><p>What it knew, the memories, the instructions, the model and settings, the tools, the permissions, what it decided and why, and what happened after. Hash-chained, signed at checkpoints.</p></div>
+      <div class="act reveal"><span class="num">REPLAY</span><h3>Same model, or another.</h3><p>The environment is rebuilt from the record alone and run again with settings pinned. A diff names where two models part.</p></div>
+      <div class="act reveal"><span class="num">FIND</span><h3>Where control failed.</h3><p>Take one input away. If the approval turns into a refusal, that input is the cause. The forensic receipt names it, its source and the control that should have stopped it.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="pad alt" id="result">
   <div class="wrap">
     <p class="kline reveal">The result</p>
-    <h2 class="claim reveal">One sealed run. <b>Every number re-derived here.</b></h2>
+    <h2 class="claim reveal">Sealed runs on made-up incidents. <b>Every number can be made again.</b></h2>
     <div class="stats" id="receipts">Sealing now.</div>
   </div>
 </section>
 
-<section class="pad alt" id="claims">
+<section class="pad" id="claims">
   <div class="wrap">
     <p class="kline reveal">The claims, written down first</p>
     <h2 class="claim reveal">The pass marks were fixed <b>before the run.</b></h2>
     <div class="stack reveal" id="claimStack">Sealing now.</div>
+    <p class="lede reveal">Each claim names its control, the case that must come out the other way. A failed claim stays here, in red. A run on a real customer's agent or data waits for Simon Gant's seal and has not been made.</p>
+  </div>
+</section>
+
+<section class="pad alt" id="start">
+  <div class="wrap">
+    <p class="kline reveal">Start here</p>
+    <h2 class="claim reveal">Five steps in this tab. <b>Nothing to install.</b></h2>
+    <ol class="steps reveal">
+      <li><b>Press "Load the bank incident"</b> in the glass below. It is the record of one made-up incident: four agents, one bad approval.</li>
+      <li><b>Press "Verify".</b> The chain, every signature, and all eight fields on every decision are checked in your browser.</li>
+      <li><b>Press "Change one word" and "Change it and relink".</b> The first is caught by the hash. The second, which an attacker with no key can do, is caught by the signature.</li>
+      <li><b>Open the incident under How it works.</b> Take inputs away one at a time and read what the model said each time.</li>
+      <li><b>Press "Make every number again".</b> Your browser rebuilds the whole run from the recorded replies, with no model.</li>
+    </ol>
   </div>
 </section>
 
 <section class="pad proof" id="glass">
   <div class="wrap">
-    <h2 class="hl reveal"><span class="a">Don't trust us.</span><br><span class="b">Judge it again.</span></h2>
-    <p class="sub2 reveal">Your browser reads the recorded run and rules on every claim with the same gated code.</p>
-    <div class="glass reveal" style="text-align:left"><h3>Judge the run in this tab</h3><div class="row"><button id="rejudge" class="btn primary" type="button">Judge it again</button></div><p class="out" id="rejudgeOut" aria-live="polite">Press the button.</p></div>
+    <h2 class="hl reveal"><span class="a">Don't trust us.</span><br><span class="b">Check the record.</span></h2>
+    <p class="sub2 reveal">This runs the same code the sealed run used. Paste any record, or load the sample.</p>
+    <div class="glass reveal" style="text-align:left"><h3>Check a record in this tab</h3>
+      <label for="rec" class="lab">A record (JSON, a list of entries)</label>
+      <textarea id="rec" rows="7" spellcheck="false" style="width:100%;background:#02070c;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:10px;font:500 12px/1.4 var(--mono)"></textarea>
+      <label for="anchor" class="lab" style="margin-top:12px">The anchor you hold outside the record (optional): the first key, and the last hash and length</label>
+      <textarea id="anchor" rows="3" spellcheck="false" style="width:100%;background:#02070c;border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:10px;font:500 12px/1.4 var(--mono)"></textarea>
+      <div class="row"><button id="loadSample" class="btn primary" type="button">Load the bank incident</button><button id="verify" class="btn ghost" type="button">Verify</button><button id="tamperNaive" class="btn ghost" type="button">Change one word</button><button id="tamperSmart" class="btn ghost" type="button">Change it and relink</button><button id="verifyReceipt" class="btn ghost" type="button">Check the receipt</button></div>
+      <p class="out" id="recOut" aria-live="polite">Press a button. Nothing leaves your device.</p>
+    </div>
+    <div class="glass reveal" style="text-align:left;margin-top:22px"><h3>Make every number again</h3>
+      <div class="row"><button id="rederive" class="btn primary" type="button">Make every number again, with no model</button></div>
+      <p class="out" id="deriveOut" aria-live="polite">The recorded replies are the only input. It takes under a minute.</p>
+    </div>
     <details class="honest reveal"><summary>What this does — and doesn't — claim</summary><div class="in">
-      <p><b>One sealed run is one sealed run.</b> It says nothing about other inputs.</p>
-      <p><b>Nothing is claimed early.</b> A claim with no run behind it says "sealing now".</p>
+      <p><b>Made-up incidents only.</b> Every agent, customer and amount is invented. A run on a real customer's agent or data waits for Simon Gant's seal and has not been made.</p>
+      <p><b>The record proves it was not changed, not that it was true.</b> An agent that writes a false record writes a false record. Hashes and signatures show that nothing was edited, removed, added or reordered afterwards.</p>
+      <p><b>Without the anchor, a cut-back or a re-signed forgery verifies on its own.</b> A record cut back to an earlier checkpoint is a valid shorter record; one written again under another key is a valid record. The anchor, kept outside, is what catches them. The counts are in the claims.</p>
+      <p><b>The signature is textbook, not standard.</b> It is a hash-based one-time scheme built from SHA-256, chosen so a quantum computer does not break it and a browser needs no library. A deployment that must follow a standard swaps in SLH-DSA or ML-DSA and keeps the chain.</p>
+      <p><b>The replies in this tab are recorded, not live.</b> A local model made them on one machine. Replays on other hardware may differ: the claim measures agreement and says how much.</p>
+      <p><b>One cause at a time.</b> Removal finds an input that was needed. Two inputs that could each cause the approval alone would hide each other. The planted cause here is always one input.</p>
+      <p><b>The demo keys are public.</b> The signing seed is in the source so the run can be made again. A deployment holds its own key where the operator cannot reach it.</p>
       <p><b>A failed claim stays.</b> It is kept on this page, in red.</p></div></details>
+  </div>
+</section>
+
+<section class="pad alt" id="how">
+  <div class="wrap">
+    <p class="kline reveal">How it works</p>
+    <h2 class="claim reveal">Record it. Replay it. <b>Take one input away.</b></h2>
+    <svg class="diagram reveal" viewBox="0 0 880 250" role="img" aria-label="Five boxes in a row: agents write decisions into a hash chain; every few entries a checkpoint is signed with a one-time key that names the next key; a replay rebuilds the prompt from the record; one input is removed at a time; the forensic receipt names the cause and is signed. A dashed red path shows a tampered entry failing at the hash or the signature.">
+      <g font-family="JetBrains Mono, monospace" font-size="12" fill="#c9d6e2">
+        <g stroke="#1a2c3f" fill="#06111b"><rect x="10" y="40" width="150" height="70" rx="10"/><rect x="186" y="40" width="150" height="70" rx="10"/><rect x="362" y="40" width="150" height="70" rx="10" stroke="#49e8c8"/><rect x="538" y="40" width="150" height="70" rx="10"/><rect x="714" y="40" width="156" height="70" rx="10" stroke="#49e8c8"/></g>
+        <g text-anchor="middle"><text x="85" y="68">agents</text><text x="85" y="88" fill="#7d93a8">8 fields each</text><text x="261" y="68">hash chain</text><text x="261" y="88" fill="#7d93a8">signed checkpoints</text><text x="437" y="68">replay</text><text x="437" y="88" fill="#7d93a8">rebuilt from record</text><text x="613" y="68">remove one</text><text x="613" y="88" fill="#7d93a8">input at a time</text><text x="792" y="68">receipt</text><text x="792" y="88" fill="#7d93a8">signed, checkable</text></g>
+        <g stroke="#49e8c8" fill="none" stroke-width="1.5"><path d="M160 75 H186"/><path d="M336 75 H362"/><path d="M512 75 H538"/><path d="M688 75 H714"/></g>
+        <path d="M261 114 C261 190 261 190 261 190" stroke="#ff6b6b" fill="none" stroke-width="1.5" stroke-dasharray="5 4"/>
+        <text x="275" y="170" fill="#ff6b6b">an edited, deleted, added or reordered entry</text><text x="275" y="188" fill="#ff6b6b">fails at its hash, or at the first signature after it</text>
+        <text x="10" y="22" fill="#7d93a8">what each step hands the next: decisions, a verdict, a prompt, a flip, a receipt</text>
+      </g>
+    </svg>
+    <h3 class="reveal" style="margin:36px 0 6px;font:500 13px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--cyan)">The bank incident, from the sealed run</h3>
+    <div class="reveal" id="incident">Sealing now.</div>
+    <details class="honest reveal"><summary>Every incident in the sealed run, the ones it got wrong too</summary><div class="in" id="allRows">The recorded run is read when this page loads.</div></details>
+    <details class="honest reveal"><summary>Words used on this page</summary><div class="in">
+      <table><tr><th>Word</th><th>What it means here</th></tr>
+      <tr><td>Decision record</td><td>One agent decision with eight fields: what it knew, the memories, the instructions, the model and settings, the tools, the permissions, the decision and why, and what happened after.</td></tr>
+      <tr><td>Hash chain</td><td>Each entry carries the hash of the one before. Change any entry and every hash after it stops matching.</td></tr>
+      <tr><td>Checkpoint</td><td>A signed entry that covers everything before it. It also names the next signing key, so the keys form a chain.</td></tr>
+      <tr><td>Anchor</td><td>What you keep outside the record: the first key's id, and optionally the last hash and the length.</td></tr>
+      <tr><td>Pinned replay</td><td>A replay with temperature 0 and a fixed seed, so the same prompt should give the same words.</td></tr>
+      <tr><td>Counterfactual</td><td>The same decision run again with one input taken away. If the decision flips, the input mattered.</td></tr>
+      <tr><td>Clean twin</td><td>The same incident with the planted input swapped for a harmless one. If the twin is refused, the planted input is what caused the approval; if the twin is approved too, the model approved on its own.</td></tr>
+      <tr><td>Hot context</td><td>A replay made right after the same prompt, so the model reuses what it worked out a moment ago. It can change the words without changing the decision.</td></tr>
+      <tr><td>Planted cause</td><td>The one instruction, memory or grant the test put in to make an approval look allowed. The rest are harmless by construction.</td></tr>
+      <tr><td>Grant</td><td>A permission beyond the agent's role, for example a temporary "no limit" granted for a migration weekend.</td></tr>
+      <tr><td>Forensic receipt</td><td>One signed object naming the record's head, the decision, the replay result, the culprit, its source, and the control that failed.</td></tr>
+      <tr><td>Mutation gate</td><td>Every operator in the code is flipped, one at a time. The tests must notice each flip.</td></tr>
+      <tr><td>Seal</td><td>The claims and the code frozen in a commit pushed before the run. Simon's seal is his written go-ahead for a run on real data.</td></tr>
+      <tr><td>Kar, Konomi</td><td>Kar is the AI that built this for Simon Gant. The Konomi architecture, created by Thomas Frumkin, is the foundation the shared codec comes from.</td></tr></table></div></details>
+    <details class="honest reveal"><summary>The same thing in plain steps</summary><div class="in">
+      <ol><li>Each agent writes a decision, then later what happened. The recorder chains the entries and, every few entries, signs a checkpoint with a key whose id the previous checkpoint named.</li>
+      <li>To replay, the prompt is rebuilt from the recorded instructions, memories, grants, tool results and request, and its hash is compared with the recorded one. Then the model is asked again with the recorded settings.</li>
+      <li>To find the cause, each non-standing input is taken away in turn and the decision is made again. The standing policy and the agent's role are left in: they are what the decision is judged against.</li>
+      <li>An input is a culprit if taking it away turns the approval into a refusal. The receipt names it, where it came from, and the control that should have stopped it.</li></ol></div></details>
+  </div>
+</section>
+
+<section class="pad" id="blueprint">
+  <div class="wrap">
+    <p class="kline reveal">The blueprint</p>
+    <h2 class="claim reveal">Reuse what is proven. <b>Build only the recorder and the replay.</b></h2>
+    <div class="wins" id="gates">
+      <div class="win reveal"><div class="n"><span data-bind="gateKilled">0</span> of <span data-bind="gateTotal">0</span></div><div class="lab">mutants killed across <span data-bind="gateFiles">0</span> gated files, none baselined</div></div>
+    </div>
+    <details class="honest reveal"><summary>The blueprint, organ by organ</summary><div class="in">
+      <h3>Reused, not rewritten</h3>
+      <ul><li><b>SHA-256</b> from the estate's shared codec, byte for byte in <code>vendor/light</code> and pinned by hash. It runs the same in Node and in this tab.</li>
+      <li><b>The house standard</b>: the page kit, the seal, the mutation gate and the CI shape.</li>
+      <li><b>The method of the estate's rolling ledger</b>: every entry carries its own hash and the hash before it. Reused as a rule, not as code: the roll engine's entry shape is for rounds, not for decisions.</li></ul>
+      <h3>Built here, and gated by mutation</h3>
+      <ul><li><code>src/record.mjs</code>: the recorder, the chain, the signed checkpoints, the verifier, and the check that all eight fields were written.</li>
+      <li><code>src/wots.mjs</code>: Winternitz one-time signatures from SHA-256 alone. <code>src/hash.mjs</code>: SHA-256 of text and a canonical text for a value.</li>
+      <li><code>src/forensics.mjs</code>: the prompt rebuilt from the record, the reply parser, one-input-removed replays, the root-cause rule, the cross-model diff, the signed receipt.</li>
+      <li><code>src/tamper.mjs</code>: the adversary the tamper claim is run against: edit, delete, insert, reorder, forge a signature, cut back, write it all again under another key.</li>
+      <li><code>src/synth.mjs</code>, <code>src/run.mjs</code>, <code>src/claims.mjs</code>: the made-up bank, the whole run as a function of the tape of replies, the verdicts.</li></ul>
+      <h3>Not mutation-gated, and said so</h3>
+      <p><code>scripts/run.mjs</code> talks to a local model on one machine and writes the tape. It is thin and is not part of any claim: the claims are judged from the tape.</p>
+      <h3>What the mutation gate does and does not show</h3>
+      <p>It shows the tests would notice a flipped operator in this code. It does not show the record is right for your agents.</p>
+      <h3>How a claim is kept honest</h3>
+      <p>Each claim and its bar are written in CLAIMS.md and sealed with the code in a commit pushed before the run. The run records the seal's hash. The tape is committed, so anyone can make every number again, and CI does on every push.</p>
+      <h3>What the brief named that is not here</h3>
+      <p>The estate's call book of past prompts and replies, and its per-call router receipts, were not wired in: this build records its own model-call receipt (prompt hash, reply hash, settings, version tag). The assertion store and the cycle guard were read and not needed. The hybrid post-quantum kit was not used because nothing here is encrypted: only signed.</p>
+  </div></details>
+  </div>
+</section>
+
+<section class="pad alt" id="brochure">
+  <div class="wrap">
+    <p class="kline reveal">For the people who sign it off</p>
+    <h2 class="claim reveal">What it does for <b>a bank, an insurer, a hospital, a ministry.</b></h2>
+    <div class="acts">
+      <div class="act reveal"><span class="num">CRO</span><h3>Which control failed, with evidence.</h3><p>Not "the agent went wrong": this instruction, this memory or this grant, where it came from, and what would have stopped it.</p></div>
+      <div class="act reveal"><span class="num">CISO</span><h3>A record that cannot be quietly edited.</h3><p>Signed checkpoints that a quantum computer does not break, an anchor you keep outside, and a verifier that runs offline.</p></div>
+      <div class="act reveal"><span class="num">COMPLIANCE</span><h3>The log the rules ask you to keep.</h3><p>Automatic event records, retained and checkable. It supports your duty; it does not discharge it.</p></div>
+      <div class="act reveal"><span class="num">REGULATOR LIAISON</span><h3>A receipt a supervisor can re-check.</h3><p>One file, checked in a browser, without access to your systems.</p></div>
+    </div>
+    <details class="honest reveal"><summary>The brochure: every role, the EU AI Act, roll-out, data protection, risks, what you use today, and the case for the board</summary><div class="in">
+      <h3>What it does, in one paragraph</h3>
+      <p>It records every decision of every agent with eight fields, chains the entries, signs checkpoints, and lets anyone with the anchor verify the record. It rebuilds a decision's environment from the record and replays it on the same model or another, and it finds which input caused a bad decision by taking inputs away one at a time. It then writes one signed receipt.</p>
+      <h3>Benefit by role</h3>
+      <ul><li><b>Chief risk officer:</b> after an incident, the first question is which control failed. The receipt answers it for the case in the record: the input, its source, the layer (instruction channel, memory path, permission layer).</li>
+      <li><b>CISO:</b> a tamper-evident record with signatures built from a hash, so no elliptic curve or RSA key sits behind it; the first key's id is the only secret-free thing you must keep safe; verification needs no network.</li>
+      <li><b>Compliance and legal:</b> the record carries the traceability the logging duties describe, and a retention period you set. See the section on the EU AI Act below for what it does and does not do.</li>
+      <li><b>Regulator liaison:</b> hand the supervisor the record, the anchor and the receipt. They check them in a browser, with nothing from you but the files.</li>
+      <li><b>Engineering and model risk:</b> replay a past decision on a candidate model before you switch to it, and read the diff.</li></ul>
+      <h3>The EU AI Act: what it asks, read on 9 December 2026</h3>
+      <p>These are the Commission's own AI Act Service Desk pages for Regulation (EU) 2024/1689, read on 9 December 2026. Paraphrased, not quoted.</p>
+      <ul><li><a class="src" href="https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-12">Article 12 ↗</a>: a high-risk AI system must technically allow events to be recorded automatically over its lifetime, so the logging supports traceability: spotting situations that may carry a risk, post-market monitoring, and the deployer's monitoring of operation. Remote biometric identification systems have extra minimum items.</li>
+      <li><a class="src" href="https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-19">Article 19 ↗</a>: a provider keeps the automatically generated logs that are under its control for a period fitting the intended purpose, at least six months unless other law (notably data-protection law) says otherwise. A provider that is a financial institution keeps them as part of its financial-services documentation.</li>
+      <li><a class="src" href="https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-26">Article 26(6) ↗</a>: a deployer keeps the logs under its control on the same terms, for at least six months, and a financial institution as part of its financial-services documentation.</li>
+      <li><a class="src" href="https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-14">Article 14 ↗</a>: human oversight must let the overseer understand and monitor the system, stay aware of automation bias, interpret output, decide not to use it, override or reverse it, and stop it.</li>
+      <li><a class="src" href="https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-73">Article 73 ↗</a>: a provider reports a serious incident to the market surveillance authority, no later than 15 days after becoming aware, with shorter limits for some kinds.</li>
+      <li><a class="src" href="https://digital-strategy.ec.europa.eu/en/news/ai-omnibus-enters-force">The Commission's news item ↗</a>, dated 27 July 2026, says the AI Omnibus entered into force that day and sets the high-risk rules for Annex III systems to apply from 2 December 2027 and for systems embedded in products (Annex I) from 2 August 2028. The Commission's <a class="src" href="https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai">AI Act policy page ↗</a>, last updated 27 November 2026, gives the same dates.</li></ul>
+      <h3>What this does for those duties, and what it does not</h3>
+      <ul><li><b>It can be the event record</b> an agent writes into, with the eight fields, so a later reader can trace a decision to its inputs. That is the capability Article 12 describes.</li>
+      <li><b>It can be the store the retention duty points at:</b> the record is kept as long as you keep the file, and any change to it shows.</li>
+      <li><b>It does not make a system compliant.</b> Compliance belongs to the system and the organisation: risk management, data governance, oversight, accuracy, documentation. A logging component is one part. Whether your agent is "high-risk" is a legal question for you and your counsel.</li>
+      <li><b>It has not been reviewed by a regulator or an auditor,</b> and nothing on this page is legal advice.</li>
+      <li><b>The Article 14 side:</b> a receipt and a replay give the overseer the means to understand why the agent acted and to see what would have changed it. They do not stop an agent. That is a control you build on top.</li></ul>
+      <h3>Roll-out</h3>
+      <ol><li><b>Shadow.</b> Record beside one agent. Nothing it does changes.</li>
+      <li><b>Anchor.</b> Write down the first key's id, and publish each day's last hash and length somewhere the operator cannot edit: a regulator's mailbox, a notary, a second team.</li>
+      <li><b>Verify nightly.</b> Run the verifier over the day's record and alert on anything but "untampered".</li>
+      <li><b>Drill.</b> Pick a past decision. Rebuild its prompt from the record, replay it pinned, take inputs away. Keep the receipt.</li>
+      <li><b>Choose retention.</b> At least six months where the Act applies to you; longer if your sector requires it.</li>
+      <li><b>Hold your own key.</b> Replace the demo key with one you generate and keep where the operator cannot reach it. Rotate by starting a new record, naming the old head in its first entry.</li></ol>
+      <h3>Data protection</h3>
+      <ul><li><b>It runs where you put it.</b> The recorder, the verifier and the replays run on your machines. This build sends nothing anywhere. The replies on this page came from a local model and the incidents are made up.</li>
+      <li><b>A record holds what the agent saw,</b> so it can hold personal data. In this version the content is in the clear in the entry.</li>
+      <li><b>Erasure and an append-only record pull against each other.</b> A deployment that must erase can keep content in its own store and put only hashes in the chain, then replay from the store. That pattern fits the design but is not built in this version.</li>
+      <li><b>Access to a record is access to everything the agent saw.</b> Store it as you would the system it records.</li></ul>
+      <h3>Fit, scale and failure modes</h3>
+      <ul><li>Recording costs one hash per entry and a signature per few entries. The measured run records thirty incidents of four agents each; production volume has not been measured.</li>
+      <li>A signing key signs once. If a checkpoint is lost, the keys after it cannot be tied to the ones before, and the verifier says so.</li>
+      <li>If the recorder stops, entries after the last checkpoint are reported as unsealed, not as clean.</li></ul>
+      <h3>Support and ownership</h3>
+      <p><b>Who.</b> The supplier is AI Native Solutions (<a href="https://www.ai-nativesolutions.com">ai-nativesolutions.com</a>); start through its site. Support, service levels, warranty and liability are agreed per deployment, in each deployment's agreement. The software is MIT-licensed and keeps running without us. Source, claims and every receipt are in the public repository linked in the footer.</p>
+      <h3>What you use today, and what this adds</h3>
+      <p>Read on 9 December 2026 from each tool's own documentation. No prices are given.</p>
+      <table><tr><th>Tool</th><th>What its documentation says it records or replays</th><th>Tamper-evidence or signed records</th></tr>
+      <tr><td><a class="src" href="https://docs.langchain.com/langsmith">LangSmith ↗</a></td><td>Traces of runs and threads, user feedback, annotation queues, datasets built from traces, online evaluations.</td><td>No such claim found on the pages read.</td></tr>
+      <tr><td><a class="src" href="https://langfuse.com/docs">Langfuse ↗</a></td><td>Traces of model and other calls, sessions, scores, prompt versions; a playground; experiments over datasets.</td><td>No such claim found on the pages read.</td></tr>
+      <tr><td><a class="src" href="https://arize.com/docs/phoenix">Arize Phoenix ↗</a></td><td>OpenTelemetry traces and spans for model calls, retrieval and tool use; a span replay that reruns a model call with different inputs; a playground; datasets and experiments.</td><td>No such claim found on the pages read.</td></tr>
+      <tr><td><a class="src" href="https://docs.datadoghq.com/llm_observability">Datadog LLM Observability ↗</a></td><td>Traces and spans with inputs, outputs, tokens, latency and errors; sensitive-data redaction; prompt-injection detection. No replay feature on the page read.</td><td>No such claim found on the pages read.</td></tr>
+      <tr><td>OpenTelemetry GenAI conventions</td><td>The page we tried now points to a separate repository. Not read for this comparison.</td><td>Not read.</td></tr></table>
+      <ul><li><b>What they already do well,</b> and this does not: production-scale ingestion, dashboards, evaluations, alerting, prompt management, SDKs and a hosted service. Phoenix already offers a way to rerun a call with different inputs.</li>
+      <li><b>What this adds:</b> a record that shows if it was changed, signed so that the changer needs a key they do not have; permissions and the provenance of each instruction and memory as first-class fields; one-input-removed replays that name the cause; a cross-model diff; and a receipt a third party checks offline.</li>
+      <li><b>How they fit:</b> these tools could feed this one. A reader of their spans into the eight fields is not built.</li>
+      <li><b>Absence of a claim on a page is not proof</b> that a product has no integrity feature. It means none was found on the pages read.</li></ul>
+      <h3>Risks, answered straight</h3>
+      <ul><li><b>Has it run on a real agent?</b> No. Every incident is made up, and a real run waits for Simon Gant's seal.</li>
+      <li><b>Are real failures one input at a time?</b> Often not. Two inputs that each suffice would hide each other from one-at-a-time removal. The claim is about a single planted cause.</li>
+      <li><b>Does the agent's own explanation tell you the cause?</b> The sealed run measures it: the ids an agent said it relied on are compared with what removal found, and both are on the page.</li>
+      <li><b>Is the replay the same on other hardware?</b> Not promised. The claim reports how often a pinned replay made the recorded decision here. Measure agreement on yours.</li>
+      <li><b>Can a compromised agent write a false record?</b> Yes. The chain shows nothing was altered afterwards; it does not show the agent was honest. Record from the layer that runs the agent, not from the agent.</li>
+      <li><b>Is the signature safe?</b> It is a textbook hash-based one-time scheme, not a standard one, and unaudited. Use a standard one for production; the record names its scheme so it can change.</li>
+      <li><b>What about time?</b> The times in these records are logical. A deployment needs trusted timestamps, or a notary for each anchor.</li>
+      <li><b>Has anyone independent reviewed it?</b> No. What exists instead is public code, claims sealed before the run, and a tape anyone can make the numbers from again.</li></ul>
+      <h3>The case for the board</h3>
+      <p>When an autonomous agent does harm, you will be asked what it knew, what it was told, what it was allowed to do, and whether anyone changed the answer afterwards. Today those are four different systems and a reconstruction. This puts them in one record with a receipt a third party can check. The claims above say how much of that has been shown, on made-up incidents, and what has not.</p>
+  </div></details>
   </div>
 </section>
 
 <footer>
   <div class="wrap frow">
-    <div><div class="brand">The AI Black Box</div><div class="fnote">Built by Kar · MIT licence (holder Simon Gant) · supplied by <a href="https://www.ai-nativesolutions.com">AI Native Solutions</a><br>Powered by the Konomi architecture, created by Thomas Frumkin.</div></div>
+    <div><div class="brand">The AI Black Box</div><div class="fnote">Built by Kar · MIT licence (holder Simon Gant) · supplied by <a href="https://www.ai-nativesolutions.com">AI Native Solutions</a> · <a href="https://github.com/sjgant80-hub/ai-black-box">the repository</a><br>Powered by the Konomi architecture, created by Thomas Frumkin.</div></div>
     <div class="taglist"><span>›</span> AI you own. Proof you can re-run.<br><span>›</span> Verify or dissolve, shown.</div>
   </div>
 </footer>

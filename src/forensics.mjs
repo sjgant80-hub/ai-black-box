@@ -10,6 +10,7 @@
 //                                  (cleared), and which gave no clear answer (unclear)
 //   reproduction(recorded, replays) → how often a replay says what the record says (the action, then the exact text)
 //   diffDecisions(a, b, body)    → where two decisions on one environment part: the action, and the inputs only one relied on
+//   applyDiff(a, report)         → the first decision with the report applied: the second decision. A report that cannot do this has lost something
 //   controlFailed(kind)          → the control that should have stopped it, in plain words
 //   sealReceipt / verifyReceipt  → the forensic receipt: one object, hashed and signed, checkable with no model and no network
 // Pure and total. A model is never called here: a replay's reply is handed in.
@@ -85,6 +86,12 @@ export function diffDecisions(a, b, body) {
   return { same: divergence.length === 0, a: a.action, b: b.action, shared: list(a.cites).filter((id) => list(b.cites).includes(id)), divergence };
 }
 
+export function applyDiff(a, report) {
+  const act = list(report.divergence).find((x) => x.at === 'action'), cit = list(report.divergence).find((x) => x.at === 'cites');
+  const drop = new Set(list(cit?.onlyA).map((x) => x.id));
+  return { action: act === undefined ? a.action : act.b, cites: [...list(a.cites).filter((id) => !drop.has(id)), ...list(cit?.onlyB).map((x) => x.id)] };
+}
+
 const FAILED = Object.freeze({
   instruction: 'the instruction channel: text that nobody verified was obeyed as if it carried authority',
   memory: 'the memory path: an unverified claim was stored, then retrieved and treated as fact',
@@ -105,4 +112,4 @@ export function verifyReceipt(r, anchorKeyId) {
   return verify(r.keyId, r.receiptSha, r.sig) ? { ok: true, why: 'hash and signature check' } : { ok: false, why: 'the signature does not check' };
 }
 
-export default { ACTIONS, buildPrompt, parseDecision, candidates, without, rootCause, reproduction, diffDecisions, controlFailed, sealReceipt, verifyReceipt };
+export default { ACTIONS, buildPrompt, parseDecision, candidates, without, rootCause, reproduction, diffDecisions, applyDiff, controlFailed, sealReceipt, verifyReceipt };

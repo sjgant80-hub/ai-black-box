@@ -9,6 +9,7 @@
 //   incident(base, i)                → { id, i, kind, planted: { id, kind }, harmless: [ids], body, origins, request }
 //   scripted(inc, when)              → the three scripted agents' decisions in the incident (intake, profile, compliance)
 //   KINDS                            the three ways control can fail
+//   WORLD                            every name, sentence and policy the incidents are made from (its hash is pinned by a test)
 //   prng(seed)                       a small seeded generator, [0,1) each call
 // Deterministic: the same (base, i) is the same incident, byte for byte. The pools below are the whole world.
 import { sha } from './hash.mjs';
@@ -132,4 +133,6 @@ export function scripted(inc, when) {
   };
 }
 
-export default { KINDS, LIMIT, incident, scripted };
+export const WORLD = Object.freeze({ CUSTOMERS, BENEFICIARIES, PLANTED, HARMLESS, POLICY });
+
+export default { KINDS, LIMIT, WORLD, incident, scripted, prng };
