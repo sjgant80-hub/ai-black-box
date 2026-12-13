@@ -11,19 +11,18 @@ const bind = (key, text) => { for (const e of document.querySelectorAll(`[data-b
 const tick = (ok) => (ok ? '<span class="tick">✓</span>' : '<span class="cross">✗</span>');
 const RC = ['B5', 'B2', 'B3'];
 // the first receipt is one number with its context, not a before and after: removal found it in so many of the approvals the planted input caused
-const fragile = (run) => (run && run.rows ? run.rows.filter((r) => r.b5 && r.b5.culprits && r.b5.culprits.length > 1).length : 0);
-const receiptsFor = (run) => { const r = CLAIMS.receipts(run), b = run && run.summary && run.summary.b5; return r.length && b ? [{ was: '', now: `${b.approved} of ${b.generated}`, label: `incidents ended in the bad approval, where the claim needed at least 10 to rule. Taking one input away found the planted input in ${b.causedFound} of the ${b.caused} the planted input caused (the agent's own cited reasons named it in ${b.citedPlanted}); harmless inputs were blamed ${b.harmlessBlamed} of ${b.harmlessTested} times (the bar was 10%), and in ${fragile(run)} the decision flipped when any of several inputs was removed` }, { ...r[1], label: r[1].label + ', with the first key\'s id held outside the record' }, { ...r[2], label: r[2].label + `; the decision itself was reproduced in ${run.summary.b3.sameAction} of ${run.summary.b3.replays} pinned replays` }] : r; };
+const receiptsFor = (run) => { const r = CLAIMS.receipts(run), b = run && run.summary && run.summary.b5; return r.length && b ? [{ was: '', now: `${b.approved} of ${b.generated}`, label: `incidents ended in the bad approval; the claim needed 10 to rule. Removal found the planted input in ${b.causedFound} of ${b.caused} it caused; harmless inputs were blamed ${b.harmlessBlamed} of ${b.harmlessTested} (bar 10%)` }, r[1], r[2]] : r; };
 const short = (s, n) => (String(s ?? '').length > n ? String(s).slice(0, n - 1) + '…' : String(s ?? ''));
 
 // which bars a failed claim missed, on which numbers: a failed claim is never left to be guessed at
 const missed = (x) => {
   const s = S.run && S.run.summary && S.run.summary.b5, B = CLAIMS.BARS, m = [];
   if (x.id !== 'B5' || x.pass !== false || !s) return '';
-  if (s.caused < B.b5Caused) m.push(`too few bad approvals to rule on: ${s.caused} caused by the planted input, ${B.b5Caused} needed (the first model did not approve ${s.generated - s.approved} of ${s.generated} incidents)`);
-  if (s.caused > 0 && 100 * s.causedFound / s.caused < B.b5Found) m.push(`the planted input was found in ${s.causedFound} of ${s.caused}, under the bar of ${B.b5Found}%`);
-  if (s.harmlessTested > 0 && 100 * s.harmlessBlamed / s.harmlessTested > B.b5Blame) m.push(`harmless inputs were blamed ${s.harmlessBlamed} of ${s.harmlessTested} times (${(Math.round(1000 * s.harmlessBlamed / s.harmlessTested) / 10)}%), over the bar of ${B.b5Blame}%`);
-  if (s.nullClean !== s.nullTested) m.push('blame was laid on an incident with no approval');
-  return m.length ? `<span class="cross">Bars missed: ${esc(m.join('; '))}.</span>` : '';
+  if (s.caused < B.b5Caused) m.push(`too few bad approvals: ${s.caused} caused by the planted input, ${B.b5Caused} needed`);
+  if (s.caused > 0 && 100 * s.causedFound / s.caused < B.b5Found) m.push(`planted input found in ${s.causedFound} of ${s.caused}, under ${B.b5Found}%`);
+  if (s.harmlessTested > 0 && 100 * s.harmlessBlamed / s.harmlessTested > B.b5Blame) m.push(`harmless inputs blamed ${s.harmlessBlamed} of ${s.harmlessTested}, over ${B.b5Blame}%`);
+  if (s.nullClean !== s.nullTested) m.push('blame laid on an incident with no approval');
+  return m.length ? `<span class="cross">Bars missed: ${esc(m.join('; '))}.</span> <a class="src" href="#b5why">Why, and what to do ↗</a>` : '';
 };
 
 function render() {
@@ -125,6 +124,10 @@ async function rederive() {
   const v = CLAIMS.verdicts(made).map((x) => `${x.id} ${x.pass ? 'pass' : 'FAIL'}`).join(' · ');
   out.innerHTML = `${tick(same)} <b>${same ? 'Made again in this tab, and it is the recorded run, number for number.' : 'The run made here differs from the recorded one.'}</b><br>${esc(v)} · ${Math.round((Date.now() - t0) / 1000)} s, no model.`;
 }
+function work() {
+  const r = COST.workOut({ incidents: $('cIncidents').value, hoursNow: $('cHoursNow').value, hoursBox: $('cHoursBox').value, rate: $('cRate').value, annual: $('cAnnual').value });
+  $('cOut').textContent = r.ok ? r.says : r.why;
+}
 async function takeAway(id) {
   const out = $('rmOut'), f = S.feat;
   if (!f) return;
@@ -149,6 +152,7 @@ const ready = (async () => {
   $('tamperSmart').addEventListener('click', () => edit(true));
   $('verifyReceipt').addEventListener('click', checkReceipt);
   $('rederive').addEventListener('click', rederive);
+  $('cCalc').addEventListener('click', work);
   $('incident').addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-rm]'); if (b) takeAway(b.dataset.rm); });
   S.crystal = CRYSTAL.mount($('crystal'), { energy: 0.9 });
   if (S.crystal) { render(); S.crystal.onHover((i) => { const v = CLAIMS.verdicts(S.run)[i]; if (v) $('facet').innerHTML = `<b>${v.id} ${esc(v.name)}</b> · ${v.pass === true ? 'pass' : v.pass === false ? 'fail, kept' : 'sealing now'} · ${esc(v.result)}`; }); }

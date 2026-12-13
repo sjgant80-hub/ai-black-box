@@ -12,11 +12,13 @@ another, and finds which instruction, memory or permission caused a bad decision
 | **B2 tamper-evident** | PASS: 720 of 720 tamperings caught, each by the check named in advance; 30 of 30 untouched records verify; a bare hash chain with no signatures let 300 through |
 | **B3 reproducible replay** | PASS: the prompt rebuilt from the record matched 30 of 30; pinned replays made the recorded decision 58 of 60 (96.7%), in the same words 51 of 60 (the model is not bit-for-bit deterministic); unpinned, 7 of 16 |
 | **B4 cross-model replay** | PASS: the models parted on 26 of 30; the diff report applied to model A's decision gave model B's on 30 of 30 |
-| **B5 root cause** | **FAIL, kept in red.** The first model approved only 3 of 30 incidents (the bar needed 10 to rule on). Removal found the planted input in all 3, but blamed harmless inputs 5 of 21 times (bar: 10%) |
+| **B5 root cause** | **FAIL, kept in red, and explained on the page** ("Why B5 is red, and what to do with it"). The first model approved only 3 of 30 incidents (the bar needed 10 to rule on). Removal found the planted input in all 3, but blamed harmless inputs 5 of 21 times (bar: 10%), and in one incident the decision flipped when any of six inputs was removed. No bar was moved after the run |
 | **made-up incidents only** | every agent, customer and amount is invented; a run on a real customer's agent or data waits for Simon Gant's seal and has not been made |
 
 Every number is made again from `data/tape.json` with no model (`node scripts/run.mjs --check`, run by CI and by the page).
-Mutation gate: 311 of 311 mutants killed over 9 files, nothing baselined.
+Mutation gate: every gated kernel is mutation-gated, nothing baselined; the counts are in data/gates.json and CI re-runs them.
+
+The live page explains itself: what it is, start here, how it works (one real recorded and replayed bank incident), the blueprint organ by organ, adoption by sector and the roll-out, a white paper, the full brochure (every role, the EU AI Act, data protection, a security questionnaire answered straight, risks, a calculator that uses only your own numbers) and a simulated buyer walkthrough with every gap it found.
 
 ```
 node --test test/*.test.mjs                    # the tests, the page build, the house standard
@@ -37,7 +39,7 @@ frozen with the code by `SEAL.json`. Every kernel in `src/` is mutation-gated: t
 must notice. Reused byte for byte: SHA-256 from the estate's shared codec (`vendor/light`). Kernels:
 `hash`, `wots` (hash-based one-time signatures), `record` (recorder, chain, signed checkpoints, verifier, the eight-field
 check), `forensics` (prompt rebuilt from the record, replay, removal, diff, signed receipt), `tamper` (the adversary),
-`synth` (the made-up bank), `run` (the whole run as a function of the tape of replies), `claims`.
+`synth` (the made-up bank), `run` (the whole run as a function of the tape of replies), `claims`, `cost` (the buyer's own-numbers arithmetic on the page).
 
 The signatures are a textbook Winternitz one-time scheme from SHA-256, not a standardised one: a deployment that must follow a
 standard swaps SLH-DSA or ML-DSA in and keeps the chain. The demo signing seed is public on purpose, so the run can be made

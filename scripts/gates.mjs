@@ -14,6 +14,7 @@ export const GATED = [
   ['src/synth.mjs', ['test/synth.test.mjs']],
   ['src/run.mjs', ['test/run.test.mjs']],
   ['src/claims.mjs', ['test/claims.test.mjs']],
+  ['src/cost.mjs', ['test/cost.test.mjs']],
   ['genome/cell.mjs', ['test/page.test.mjs']],
 ];
 export const NOTHING_TO_MUTATE = {
@@ -43,7 +44,7 @@ const files = Object.fromEntries(Object.entries(committed.files).filter(([f]) =>
 let bad = 0;
 for (const [file, tests] of GATED) {
   if (only && only !== file) continue;
-  const r = spawnSync(process.execPath, [witness, 'mutate', file, '--cap', '100000', '--timeout', '120000', '--test', 'node', '--test', ...tests], { encoding: 'utf8', maxBuffer: 64 << 20 });
+  const r = spawnSync(process.execPath, [witness, 'mutate', file, '--cap', '100000', '--timeout', process.env.GATE_TIMEOUT || '120000', '--test', 'node', '--test', ...tests], { encoding: 'utf8', maxBuffer: 64 << 20 });
   const out = r.stdout || '';
   let j = null;
   try { j = JSON.parse(out.slice(out.indexOf('{'), out.lastIndexOf('}') + 1)); } catch { j = null; }

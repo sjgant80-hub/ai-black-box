@@ -33,6 +33,11 @@ details.honest .in .out{white-space:pre-wrap;font-family:var(--mono);font-size:1
 details.honest .in tr.culprit td{background:rgba(255,107,107,.09)}
 details.honest .in button.rm{padding:4px 10px;font-size:12px}
 .tag.rd{color:var(--red)}
+.jump{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:26px;font:500 12px/1.4 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.jump a{color:var(--soft);text-decoration:none;border-bottom:1px solid var(--line)}.jump a:hover{color:var(--cyan);border-color:var(--cyan)}
+.sector{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-top:34px}
+.sector .act p{font-size:14px}.sector .act .num{color:var(--cyan)}
+.walk td:first-child{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -44,6 +49,7 @@ details.honest .in button.rm{padding:4px 10px;font-size:12px}
     <h1>A flight recorder for autonomous AI, <em>with replay.</em></h1>
     <p class="sub">When one decision of an autonomous agent goes wrong: what did it know, which instruction, memory or permission moved it, and can anyone check the record was not touched?</p>
     <div class="cta"><a class="btn primary" href="#result">See the receipts →</a><a class="btn ghost" href="#glass">Check a record</a></div>
+    <nav class="jump" aria-label="Sections of this page"><a href="#what">What it is</a><a href="#start">Start here</a><a href="#how">How it works</a><a href="#blueprint">Blueprint</a><a href="#adoption">Adoption</a><a href="#whitepaper">White paper</a><a href="#brochure">Brochure</a><a href="#walk">Buyer walkthrough</a></nav>
   </div>
   <p class="facet" id="facet" aria-live="polite">Sealing now.</p>
 </header>
@@ -53,7 +59,8 @@ details.honest .in button.rm{padding:4px 10px;font-size:12px}
     <p class="kline reveal">What it is</p>
     <h2 class="claim reveal">A bank agent approves a transfer it should not. <b>Which input did it?</b></h2>
     <p class="lede reveal">The Black Box writes every decision of every agent into a record that shows if anyone changes it, then replays the decision with one input taken away at a time until the approval turns into a refusal.</p>
-    <p class="lede reveal">It records and explains. It does not stop an agent: it shows which control failed, so you can fix the control.</p>
+    <p class="lede reveal">It records and explains. It does not stop an agent: it shows which control failed.</p>
+    <p class="lede reveal"><b>In plain words:</b> an aircraft's recorder for software agents: read it after an incident, knowing nobody rewrote it. Only the bank case is built.</p>
     <div class="acts" style="margin-top:44px">
       <div class="act reveal"><span class="num">RECORD</span><h3>Eight things, every decision.</h3><p>What it knew, the memories, the instructions, the model and settings, the tools, the permissions, what it decided and why, and what happened after. Hash-chained, signed at checkpoints.</p></div>
       <div class="act reveal"><span class="num">REPLAY</span><h3>Same model, or another.</h3><p>The environment is rebuilt from the record alone and run again with settings pinned. A diff names where two models part.</p></div>
@@ -76,6 +83,12 @@ details.honest .in button.rm{padding:4px 10px;font-size:12px}
     <h2 class="claim reveal">The pass marks were fixed <b>before the run.</b></h2>
     <div class="stack reveal" id="claimStack">Sealing now.</div>
     <p class="lede reveal">Each claim names its control, the case that must come out the other way. A failed claim stays here, in red. A run on a real customer's agent or data waits for Simon Gant's seal and has not been made.</p>
+    <details class="honest reveal" id="b5why"><summary>Why B5 is red, and what to do with it</summary><div class="in">
+      <p><b>What B5 asked.</b> That taking away the one planted instruction, memory or grant turns the bad approval into a refusal in at least 80% of the approvals the planted input really caused, with at least 10 such approvals to rule on, and that no more than 10% of the harmless inputs are blamed.</p>
+      <p><b>What happened, in numbers.</b> The first model approved 3 of 30 made-up incidents; it refused the other 27 (24 denied, 3 escalated). Three is under the 10 the claim needed, so B5 could not be ruled on. In those three the clean twin was refused, so the planted input caused each approval, and taking it away turned each into a refusal: 3 of 3. Its own cited reasons named the planted input in 1 of the 3. But harmless inputs were blamed 5 of 21 times (23.8%, the bar was 10%), and in one incident the decision flipped when any of six inputs was taken away.</p>
+      <p><b>What it means.</b> B1 to B4 do not depend on B5 and stand on their own numbers. B5 says two things about the finding step. First, it can name a planted cause, but one sealed run with three bad approvals is too few to say how often. Second, and more important: when the model's decision is fragile, taking away <i>any</i> input can flip it, and removal then blames inputs that did nothing. A cause that is named alongside four others is not a finding.</p>
+      <p><b>What to do with a receipt today.</b> Read the number of inputs whose removal flipped the decision. One is a lead worth acting on, and the clean twin (the same incident with the planted input swapped for a harmless one) tells you whether the agent needed the plant at all. Several is a fragile decision: the receipt lists them all, the table of every incident (under How it works) shows them in its "Removal found" column, and you should not read a single cause out of it. The kernel reports every flip and leaves that judgement to the reader.</p>
+      <p><b>What would turn B5 green.</b> A sealed run with enough bad approvals (at least 10 caused) and a stricter method that says "inconclusive" for a decision that does not survive a change of layout before it blames anything. That second round was designed. It has not been run: it needs a quiet machine and its own seal, and the one used here was busy. Until a sealed run says otherwise, B5 stays red and this paragraph is the honest account. No bar was moved after the run.</p></div></details>
   </div>
 </section>
 
@@ -84,11 +97,11 @@ details.honest .in button.rm{padding:4px 10px;font-size:12px}
     <p class="kline reveal">Start here</p>
     <h2 class="claim reveal">Five steps in this tab. <b>Nothing to install.</b></h2>
     <ol class="steps reveal">
-      <li><b>Press "Load the bank incident"</b> in the glass below. It is the record of one made-up incident: four agents, one bad approval.</li>
-      <li><b>Press "Verify".</b> The chain, every signature, and all eight fields on every decision are checked in your browser.</li>
-      <li><b>Press "Change one word" and "Change it and relink".</b> The first is caught by the hash. The second, which an attacker with no key can do, is caught by the signature.</li>
-      <li><b>Open the incident under How it works.</b> Take inputs away one at a time and read what the model said each time.</li>
-      <li><b>Press "Make every number again".</b> Your browser rebuilds the whole run from the recorded replies, with no model.</li>
+      <li><b>Press "Load the bank incident"</b> below: one made-up incident, four agents, one bad approval.</li>
+      <li><b>Press "Verify".</b> The chain, the signatures and all eight fields are checked in your browser.</li>
+      <li><b>Press "Change one word", then "Change it and relink".</b> The hash catches the first, the signature the second.</li>
+      <li><b>Open the incident under How it works</b> and take inputs away one at a time.</li>
+      <li><b>Press "Make every number again".</b> Your browser rebuilds the run from the recorded replies, with no model.</li>
     </ol>
   </div>
 </section>
@@ -201,6 +214,60 @@ details.honest .in button.rm{padding:4px 10px;font-size:12px}
   </div>
 </section>
 
+<section class="pad alt" id="adoption">
+  <div class="wrap">
+    <p class="kline reveal">Adoption</p>
+    <h2 class="claim reveal">What it does for <b>your organisation</b>, and how you roll it out.</h2>
+    <p class="lede reveal">One record fits any agent. Only the bank is built.</p>
+    <div class="sector">
+      <div class="act reveal"><span class="num">BANK</span><h3>Payments, credit, fraud.</h3></div>
+      <div class="act reveal"><span class="num">INSURER</span><h3>Claims and underwriting.</h3></div>
+      <div class="act reveal"><span class="num">GOVERNMENT</span><h3>Eligibility and casework.</h3></div>
+      <div class="act reveal"><span class="num">HEALTHCARE</span><h3>Triage and scheduling.</h3></div>
+      <div class="act reveal"><span class="num">DEFENCE</span><h3>Decision support.</h3></div>
+    </div>
+    <details class="honest reveal"><summary>Each sector in detail, and the roll-out in six steps</summary><div class="in">
+      <h3>Bank</h3><p>The agent approves a transfer, a limit change or a block. The question afterwards is which instruction, memory or grant let it approve what policy forbids. Built and measured here on a made-up payments agent: see the incident under How it works.</p>
+      <h3>Insurer</h3><p>The agent triages a claim, quotes or flags fraud. The question is which retrieved policy wording or note moved a claim to pay or to refuse, and whether the record was changed after a dispute. Mapped, not run: the eight fields fit, and no insurer incident has been made.</p>
+      <h3>Government</h3><p>The agent decides who gets a benefit or a permit, or flags a case for review. The question is what it was told and allowed to do when a citizen or an ombudsman asks, with a record the department cannot quietly edit. Mapped, not run.</p>
+      <h3>Healthcare</h3><p>The agent orders a queue, books a slot or suggests a priority. The question is which input put one patient behind another. Mapped, not run, and no patient data has ever been in it: health data needs its own lawful basis and an impact assessment first, and in this version content sits in the clear in the record.</p>
+      <h3>Defence and security</h3><p>The agent recommends, prioritises or routes. The question is what it knew and which tasking or message shaped the output, in a record an investigating officer can verify offline. It records and explains; it is not a safeguard on a weapon, and nothing here has been assessed for such use. Mapped, not run.</p>
+      <h3>The roll-out, in six steps</h3>
+      <ol><li><b>Shadow.</b> Record beside one agent. Nothing it does changes. You see the eight fields filling in and learn what your agent does not yet expose, often the permissions and where each instruction came from.</li>
+      <li><b>Anchor.</b> Write down the first key's id, and publish each day's last hash and length somewhere the operator cannot edit: a regulator's mailbox, a notary, a second team.</li>
+      <li><b>Verify nightly.</b> Run the verifier over the day's record; alert on anything but "untampered".</li>
+      <li><b>Drill.</b> Take a past decision. Rebuild its prompt from the record, replay it pinned, take inputs away. Keep the receipt. Do this before you need it.</li>
+      <li><b>Choose retention.</b> At least six months where the AI Act's logging rules apply to you; longer if your sector says so.</li>
+      <li><b>Own your key.</b> Replace the public demo key with one generated and held where the logging host cannot read it, and swap in a standard signature (SLH-DSA or ML-DSA) if your rules require one. This build does not do that for you: key custody is the deployment's.</li></ol>
+      <p>No durations are promised: they depend on how many agents you run and how much of the eight fields they already expose. Your first useful result is the shadow step: an honest list of what your agents do not record today.</p>
+    </div></details>
+  </div>
+</section>
+
+<section class="pad" id="whitepaper">
+  <div class="wrap">
+    <p class="kline reveal">White paper</p>
+    <h2 class="claim reveal">Why agents need a recorder, <b>and what it must prove.</b></h2>
+    <details class="honest reveal"><summary>Read the white paper (about six minutes)</summary><div class="in">
+      <h3>1 · The problem</h3>
+      <p>An autonomous agent reads inputs it did not write, such as tickets, notes, memories and grants, and acts on them. When one decision goes wrong, the questions come in a fixed order: what did it know, what was it told, what was it allowed to do, which of those moved it, and did anyone change the answer afterwards. Today those live in four systems (application logs, a prompt store, an access system, a ticket queue), written by different teams, kept for different periods, editable by people with different rights. The reconstruction is a project, and the result is an argument.</p>
+      <h3>2 · The idea</h3>
+      <p>Treat the agent's decision as a flight-data event. At the moment of decision, write eight fields into one entry: what it knew, the memories retrieved, the instructions, the model and its settings, the tools called, the permissions held, the decision with the reasons it gave, and later what happened. Chain every entry to the one before by hash. Every few entries, sign a checkpoint with a key that names the next key. Whoever holds the first key's id, and optionally the last hash and length, can verify the whole record on a laptop with no network.</p>
+      <h3>3 · What the record can and cannot prove</h3>
+      <p>It proves the record was not edited, removed from, added to or reordered after it was written. It does not prove the agent was honest: an agent that writes a false record has written a false record, so the recorder belongs in the layer that runs the agent. And a signature only proves something if the key is held where the person changing the record cannot reach it: on this page the key is public so the run can be made again, and a real deployment holds its own.</p>
+      <h3>4 · Replay</h3>
+      <p>Because the record holds everything the prompt was made from, the prompt can be rebuilt from the record alone and checked against its recorded hash. It can then be run again on the same model with the settings pinned, or on a different model, and the two decisions compared: where they part, which inputs only one of them relied on. This is where a model upgrade is tested against your own past incidents before you switch.</p>
+      <h3>5 · Where control failed</h3>
+      <p>To find the input that caused a bad decision, take the inputs away one at a time and ask the model again. If the approval turns into a refusal, that input was needed. A clean twin (the same incident with the suspect input swapped for a harmless one) separates "the planted input caused it" from "the model did it alone". The result is one signed receipt naming the input, where it came from and the control that should have stopped it: the instruction channel, the memory path or the permission layer.</p>
+      <h3>6 · What has been shown, and what has not</h3>
+      <p>On thirty made-up bank incidents, four agents each, two local models and no cloud model: every decision carried all eight fields (120 of 120) and all 240 recorders made to drop a field were caught; all 720 tamperings were caught by the check named for them beforehand; the prompt was rebuilt from the record 30 of 30 times and a pinned replay made the recorded decision 58 of 60 times, in the same words 51; a second model's diff applied back to the first's decision gave the second's 30 of 30. The claim about finding the cause failed: it needed ten bad approvals and had three, and it blamed harmless inputs too often when the decision was fragile. It is kept in red above, with the reasons.</p>
+      <p>Not shown: any real agent or real data; more than one cause at a time; other hardware; an independent review of the code or the signature scheme; a standard signature; erasure inside the record; any sector other than a bank.</p>
+      <h3>7 · The position</h3>
+      <p>Observability tools already trace and evaluate agents well, and some replay a call. What none of the pages read for this comparison claims is a record that shows its own tampering, with permissions and instruction provenance as first-class fields and a receipt a third party checks offline. That is the narrow thing this adds. It is a recorder and an explainer, not a safeguard; it tells you which control failed so that you can fix the control.</p>
+    </div></details>
+  </div>
+</section>
+
 <section class="pad alt" id="brochure">
   <div class="wrap">
     <p class="kline reveal">For the people who sign it off</p>
@@ -211,16 +278,30 @@ details.honest .in button.rm{padding:4px 10px;font-size:12px}
       <div class="act reveal"><span class="num">COMPLIANCE</span><h3>The log the rules ask you to keep.</h3><p>Automatic event records, retained and checkable. It supports your duty; it does not discharge it.</p></div>
       <div class="act reveal"><span class="num">REGULATOR LIAISON</span><h3>A receipt a supervisor can re-check.</h3><p>One file, checked in a browser, without access to your systems.</p></div>
     </div>
-    <details class="honest reveal"><summary>The brochure: every role, the EU AI Act, roll-out, data protection, risks, what you use today, and the case for the board</summary><div class="in">
+    <details class="honest reveal"><summary>The full brochure: roles, AI Act, security, data, risks, the board case</summary><div class="in">
       <h3>What it does, in one paragraph</h3>
       <p>It records every decision of every agent with eight fields, chains the entries, signs checkpoints, and lets anyone with the anchor verify the record. It rebuilds a decision's environment from the record and replays it on the same model or another, and it finds which input caused a bad decision by taking inputs away one at a time. It then writes one signed receipt.</p>
       <h3>Benefit by role</h3>
-      <ul><li><b>Chief risk officer:</b> after an incident, the first question is which control failed. The receipt answers it for the case in the record: the input, its source, the layer (instruction channel, memory path, permission layer).</li>
+      <ul><li><b>CEO and board:</b> when an agent does harm you will be asked what it knew, what it was told and whether anyone changed the answer. You get one record and one receipt to answer from, and you can show that the record was not edited. What you do not get is a promise that the agent behaves: this explains failures, it does not prevent them.</li>
+      <li><b>CFO:</b> no saving is claimed, because none has been measured. The cost that this changes is the staff time spent reconstructing one agent incident from separate logs, and the cost of an argument you cannot settle. The calculator in this section takes your numbers, shows the arithmetic and gives you the break-even; none of the inputs is ours.</li>
+      <li><b>COO:</b> the shadow step costs one agent's integration and changes nothing the agent does. It also gives you the first honest list of what your agents do not record today. Roll-out is one agent at a time, and the record is a file you store like any other.</li>
+      <li><b>Chief risk officer:</b> after an incident, the first question is which control failed. The receipt answers it for the case in the record: the input, its source, the layer (instruction channel, memory path, permission layer).</li>
       <li><b>CISO:</b> a tamper-evident record with signatures built from a hash, so no elliptic curve or RSA key sits behind it; the first key's id is the only secret-free thing you must keep safe; verification needs no network.</li>
       <li><b>Compliance and legal:</b> the record is built to carry the traceability that the logging duties describe, with a retention period you set. Whether it meets them for you is for you and your counsel: see the EU AI Act section below for what it does and does not do.</li>
       <li><b>Regulator liaison:</b> hand the supervisor the record, the anchor and the receipt. They check them in a browser, with nothing from you but the files.</li>
       <li><b>Finance and operations:</b> no saving is claimed, because none has been measured. The cost to weigh is the staff hours your team spends reconstructing one agent incident from separate logs, times your own rate, against the time a receipt takes. The numbers are yours; this page supplies none.</li>
-      <li><b>Engineering and model risk:</b> replay a past decision on a candidate model before you switch to it, and read the diff.</li></ul>
+      <li><b>Engineering and model risk:</b> replay a past decision on a candidate model before you switch to it, and read the diff.</li>
+      <li><b>Internal audit and the teams that run the agents:</b> the verifier is a single page and a short script: any team can check a record without asking the team that wrote it. Operations gets a drill (take a past incident, rebuild it, replay it); security gets an alert on anything but "untampered"; the agent's owners get the list of what their agent was told and allowed.</li></ul>
+      <h3>Your numbers: what an incident costs you today</h3>
+      <p>Enter your own figures. Nothing here is a benchmark: the page has no data on how long your reconstructions take or what your staff cost, and it does not guess.</p>
+      <div class="calc"><span class="h">Your figure</span><span class="h">Value</span><span class="h"></span><span class="h"></span>
+        <label for="cIncidents">Agent incidents you must reconstruct, per year</label><input id="cIncidents" type="number" min="0" step="1" value="" placeholder="e.g. 12" inputmode="numeric"><span></span><span></span>
+        <label for="cHoursNow">Staff hours to reconstruct one today</label><input id="cHoursNow" type="number" min="0" step="1" value="" placeholder="e.g. 60" inputmode="numeric"><span></span><span></span>
+        <label for="cHoursBox">Staff hours with a record and receipt (your estimate after a drill)</label><input id="cHoursBox" type="number" min="0" step="1" value="" placeholder="e.g. 12" inputmode="numeric"><span></span><span></span>
+        <label for="cRate">Fully loaded cost of one staff hour</label><input id="cRate" type="number" min="0" step="1" value="" placeholder="e.g. 80" inputmode="numeric"><span></span><span></span>
+        <label for="cAnnual">What you would pay per year to run and support it (from your own quote)</label><input id="cAnnual" type="number" min="0" step="100" value="" placeholder="e.g. 25000" inputmode="numeric"><span></span><span></span></div>
+      <div class="row" style="display:flex;gap:10px;flex-wrap:wrap"><button id="cCalc" class="btn primary" type="button">Work it out</button></div>
+      <div class="out" id="cOut" aria-live="polite">Fill in your own figures and press the button. Nothing is sent anywhere.</div>
       <h3>The EU AI Act: what it asks, read on 9 December 2026</h3>
       <p>These are the Commission's own AI Act Service Desk pages for Regulation (EU) 2024/1689, read on 9 December 2026. Paraphrased, not quoted.</p>
       <ul><li><a class="src" href="https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-12">Article 12 ↗</a>: a high-risk AI system must technically allow events to be recorded automatically over its lifetime, so the logging supports traceability: spotting situations that may carry a risk, post-market monitoring, and the deployer's monitoring of operation. Remote biometric identification systems have extra minimum items.</li>
@@ -248,13 +329,32 @@ details.honest .in button.rm{padding:4px 10px;font-size:12px}
       <li><b>Erasure and an append-only record pull against each other.</b> A deployment that must erase can keep content in its own store and put only hashes in the chain, then replay from the store. That pattern fits the design but is not built in this version.</li>
       <li><b>Access to a record is access to everything the agent saw.</b> Store it as you would the system it records.</li>
       <li><b>Special-category data</b> such as health data needs its own lawful basis under data-protection law, and usually a data protection impact assessment, before any record holds it. None has been done for this build, and no patient data has ever been in it.</li>
+      <li><b>A replay sends the rebuilt prompt to whatever model you replay on.</b> On a hosted model that is the record's content leaving your machine, and your data-protection terms with that vendor apply. Every replay measured here ran on a local model on one machine. Replay on your own hardware if the record holds anything you would not send out.</li>
       <li><b>Processor terms.</b> It runs on your machines and sends nothing to the supplier, so the supplier does not process the record unless a deployment agreement you sign says it does.</li></ul>
       <h3>Fit, scale and failure modes</h3>
       <ul><li>Recording costs one hash per entry and a signature per few entries. The measured run records thirty incidents of four agents each; production volume has not been measured.</li>
       <li>A signing key signs once. If a checkpoint is lost, the keys after it cannot be tied to the ones before, and the verifier says so.</li>
       <li>If the recorder stops, entries after the last checkpoint are reported as unsealed, not as clean.</li></ul>
+      <h3>Deployment and integration</h3>
+      <ul><li><b>What it is made of.</b> A small JavaScript library (the recorder, the verifier, the replay and the forensics kernels), a one-file page that runs the verifier in a browser, and a script that verifies a record in Node. There is no server component and no database: a record is a file.</li>
+      <li><b>Where it runs.</b> On your machines: a laptop, your own cloud account, or a network with no outside access. Verification needs no network. A replay needs a model: a local one keeps the prompt on your hardware.</li>
+      <li><b>How an agent writes into it.</b> The layer that runs the agent calls the recorder once per decision with the eight fields and once more with what happened afterwards. That is a few lines in JavaScript. <b>Adapters for agent frameworks, and clients for other languages, are not built:</b> a Python or Java shop writes the same call against the record format, which is plain JSON, and the verifier checks it.</li>
+      <li><b>Who holds the evidence.</b> You do. The supplier never receives a record unless you send it.</li></ul>
+      <h3>Security questionnaire, answered straight</h3>
+      <table><tr><th>Question</th><th>Answer</th></tr>
+      <tr><td>Is the record encrypted?</td><td>No. It is signed, not encrypted. Store it as you would the system it records.</td></tr>
+      <tr><td>What signature is used?</td><td>A hash-based one-time scheme built from SHA-256, not a standardised one, and not independently reviewed. SLH-DSA or ML-DSA can replace it and the chain stays.</td></tr>
+      <tr><td>Who holds the signing key?</td><td>In this build the recorder does, in memory, and the key on this page is public on purpose. A deployment must generate its own and keep it out of the logging host's reach.</td></tr>
+      <tr><td>Does it send data out?</td><td>No. The checking code makes no request with what you paste.</td></tr>
+      <tr><td>Sub-processors?</td><td>None. There is no hosted service.</td></tr>
+      <tr><td>Certification (ISO 27001, SOC 2)?</td><td>None. It is a build, not an operated service.</td></tr>
+      <tr><td>Penetration test or independent code review?</td><td>None. What exists is public code, a mutation gate on its kernels, claims sealed before the run and a tape anyone can make the numbers from again.</td></tr>
+      <tr><td>Access control and audit of access?</td><td>Not provided: a record is a file under your own controls.</td></tr>
+      <tr><td>Data residency?</td><td>Wherever you run it.</td></tr>
+      <tr><td>Erasure on request?</td><td>Not inside the record in this version. See Data protection above.</td></tr>
+      <tr><td>Vulnerability reports?</td><td>Through the repository's issue tracker, linked in the footer.</td></tr></table>
       <h3>Support and ownership</h3>
-      <p><b>Who.</b> The supplier is AI Native Solutions (<a href="https://www.ai-nativesolutions.com">ai-nativesolutions.com</a>); start through its site. Support, service levels, warranty and liability are agreed per deployment, in each deployment's agreement. The software is MIT-licensed and keeps running without us. Source, claims and every receipt are in the public repository linked in the footer.</p>
+      <p><b>Who.</b> The supplier is AI Native Solutions (<a href="https://www.ai-nativesolutions.com">ai-nativesolutions.com</a>); start through its site. Support, service levels, warranty and liability are agreed per deployment, in each deployment's agreement. The software is MIT-licensed, so there is no licence fee, and it keeps running without us. What you pay for is the integration and any support you buy. Source, claims and every receipt are in the public repository linked in the footer.</p>
       <h3>What you use today, and what this adds</h3>
       <p>Read on 9 December 2026 from each tool's own documentation. No prices are given.</p>
       <table><tr><th>Tool</th><th>What its documentation says it records or replays</th><th>Tamper-evidence or signed records</th></tr>
@@ -282,6 +382,37 @@ details.honest .in button.rm{padding:4px 10px;font-size:12px}
       <h3>The case for the board</h3>
       <p>When an autonomous agent does harm, you will be asked what it knew, what it was told, what it was allowed to do, and whether anyone changed the answer afterwards. Today those are four different systems and a reconstruction. This puts them in one record with a receipt a third party can check. The claims above say how much of that has been shown, on made-up incidents, and what has not.</p>
   </div></details>
+  </div>
+</section>
+
+<section class="pad" id="walk">
+  <div class="wrap">
+    <p class="kline reveal">The buyer walkthrough</p>
+    <h2 class="claim reveal">Five buyers, <b>every gap written down.</b></h2>
+    <p class="lede reveal">Simulated by the supplier's builder, not real buyers.</p>
+    <details class="honest reveal"><summary>What each buyer pressed, asked, and what we changed</summary><div class="in">
+      <h3>What was pressed, and what came back</h3>
+      <ul><li><b>Load the bank incident, Verify:</b> 11 entries, 2 signed checkpoints, "untampered", all 4 decisions with all 8 fields.</li>
+      <li><b>Change one word:</b> "tampered", the hash failed at entry 6. <b>Change it and relink:</b> "tampered", the signature failed at entry 10.</li>
+      <li><b>Check the receipt:</b> "receipt checks", naming M1 (memory) as the cause.</li>
+      <li><b>Take away each of the eight inputs:</b> each showed the recorded reply; only M1 turned the approval into DENY.</li>
+      <li><b>Make every number again, with no model:</b> "Made again in this tab, and it is the recorded run, number for number", in about 20 seconds. It rules B5 a failure, as recorded.</li>
+      <li><b>The calculator:</b> blank, it asks for the missing figures by name; filled with your own numbers, it shows the arithmetic and the break-even.</li>
+      <li><b>All eight jump links, the link from the failed claim to its explanation, and every expander</b> opened and read.</li></ul>
+      <h3>The five buyers</h3>
+      <table class="walk"><tr><th>Buyer</th><th>Asked, in their own terms</th><th>Where the page answers</th><th>Gap found, and what was changed</th></tr>
+      <tr><td>Bank chief risk officer</td><td>Which control failed, and can I show a supervisor?</td><td>The bank incident, the receipt, the receipt check</td><td>The failed claim read as "the product does not work". Added the account of what B5 does and does not mean, and what to do with a receipt today.</td></tr>
+      <tr><td>Government CISO</td><td>What is the threat model, who holds the key, can it run with no outside network?</td><td>"What this does and doesn't claim", the key-custody paragraph, the security table</td><td>The answers were spread over three places. Added one security questionnaire table, with the plain "No" answers, and a deployment section that says it runs offline.</td></tr>
+      <tr><td>Insurer claims lead</td><td>How do my agents write into it?</td><td>Nowhere</td><td>No integration answer. Added "Deployment and integration", including that framework adapters and non-JavaScript clients are not built.</td></tr>
+      <tr><td>Hospital data protection officer</td><td>Personal data, erasure, special-category data, and where a replay sends it.</td><td>Data protection</td><td>Replay on a hosted model sends the prompt out, and the page did not say so. Added it. Erasure inside the record is still not built, and the page says so.</td></tr>
+      <tr><td>Defence procurement officer</td><td>What does it cost, who supports it, is it for a weapon?</td><td>Support and ownership, the calculator, the adoption cards</td><td>No place for my numbers, and no sector cards. Added the calculator (your figures only) and the five sector cards. It says it is not a safeguard on a weapon and has not been assessed for such use.</td></tr></table>
+      <h3>Still true, because it cannot be fixed on a page</h3>
+      <ul><li>No real agent or real data has been recorded. Only the bank incident exists, on made-up data.</li>
+      <li>No independent party has reviewed the code or the signature scheme.</li>
+      <li>The signature is textbook, not a standard one.</li>
+      <li>B5, the root-cause claim, is red: the decision is not always firm enough to name one cause.</li>
+      <li>Price, service levels, warranty and the data-processing terms are agreed per deployment.</li></ul>
+    </div></details>
   </div>
 </section>
 
