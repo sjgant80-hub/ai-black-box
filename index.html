@@ -193,6 +193,9 @@ details.honest .in button.rm{padding:4px 10px;font-size:12px}
 .sector{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-top:34px}
 .sector .act p{font-size:14px}.sector .act .num{color:var(--cyan)}
 .walk td:first-child{white-space:nowrap}
+details.honest .in{overflow-x:auto}
+.btn{max-width:100%;white-space:normal;text-align:center}
+@media(max-width:720px){.hero{padding-bottom:110px}.jump{gap:8px 14px;font-size:11px}}
 </style>
 </head>
 <body>
@@ -209,6 +212,7 @@ details.honest .in button.rm{padding:4px 10px;font-size:12px}
   <p class="facet" id="facet" aria-live="polite">4 passed (B1, B2, B3, B4), judged here, by the supplier's own claims code, from the recorded run · 1 failed and kept (B5) · 0 sealing now</p>
 </header>
 
+<main id="main">
 <section class="pad" id="what">
   <div class="wrap">
     <p class="kline reveal">What it is</p>
@@ -571,6 +575,8 @@ details.honest .in button.rm{padding:4px 10px;font-size:12px}
     </div></details>
   </div>
 </section>
+
+</main>
 
 <footer>
   <div class="wrap frow">
