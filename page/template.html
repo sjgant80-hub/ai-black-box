@@ -201,7 +201,8 @@ details.honest .in button.rm{padding:4px 10px;font-size:12px}
       <li><code>src/wots.mjs</code>: Winternitz one-time signatures from SHA-256 alone. <code>src/hash.mjs</code>: SHA-256 of text and a canonical text for a value.</li>
       <li><code>src/forensics.mjs</code>: the prompt rebuilt from the record, the reply parser, one-input-removed replays, the root-cause rule, the cross-model diff, the signed receipt.</li>
       <li><code>src/tamper.mjs</code>: the adversary the tamper claim is run against: edit, delete, insert, reorder, forge a signature, cut back, write it all again under another key.</li>
-      <li><code>src/synth.mjs</code>, <code>src/run.mjs</code>, <code>src/claims.mjs</code>: the made-up bank, the whole run as a function of the tape of replies, the verdicts.</li></ul>
+      <li><code>src/synth.mjs</code>, <code>src/run.mjs</code>, <code>src/claims.mjs</code>: the made-up bank, the whole run as a function of the tape of replies, the verdicts.</li>
+      <li><code>src/cost.mjs</code>: the arithmetic behind the calculator in the brochure. It holds no figure of its own: every input is yours.</li></ul>
       <h3>Not mutation-gated, and said so</h3>
       <p><code>scripts/run.mjs</code> talks to a local model on one machine and writes the tape. It is thin and is not part of any claim: the claims are judged from the tape.</p>
       <h3>What the mutation gate does and does not show</h3>
