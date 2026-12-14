@@ -1,7 +1,7 @@
 {
  "witness": "v0.7",
- "total": 322,
- "killed": 322,
+ "total": 360,
+ "killed": 360,
  "clean": true,
  "files": {
   "src/hash.mjs": {
@@ -61,6 +61,18 @@
   "src/cost.mjs": {
    "total": 11,
    "killed": 11,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/claims2.mjs": {
+   "total": 14,
+   "killed": 14,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/round2.mjs": {
+   "total": 24,
+   "killed": 24,
    "ignored": 0,
    "clean": true
   }

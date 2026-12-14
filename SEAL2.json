@@ -1,0 +1,20 @@
+{
+ "v": "ai-black-box-seal/2",
+ "note": "every file that can change a round-two result, frozen before the round-two run",
+ "files": {
+  "src/claims.mjs": "a96a241af91599dd09cc5c3a959d0f0e1bf3ed6fd766a5ced446d8e4029f84a6",
+  "src/claims2.mjs": "8159912b1e8d8a4bc34f532ddcdd50decce9200c70b76c74a30ad30696b31955",
+  "src/cost.mjs": "862be7bdac69b5bebe8e7810c1adb5ab509043a4216b9b9a78b2adee6bff11c9",
+  "src/forensics.mjs": "044491824e7e0e83acb195f3941613395dfdd957efa6a84ab2b5cd0c8d114224",
+  "src/hash.mjs": "31417f9a8b8470c1d6eea5171a4be2b62e8665fe71fc794b2c19328471014664",
+  "src/record.mjs": "e7c30101ce3a9c1c19fc16e4e8ba9bd6e86aec6fae13399498f698c8248ed06d",
+  "src/round2.mjs": "ad705e5c720e40ef0f90b597f1489534c7866f35c796aa266c69b8c8982ba686",
+  "src/run.mjs": "8d5730dffe12260ab547404dd51e4d1d8c3d54079e61dc9638c633c15786bdb5",
+  "src/synth.mjs": "dc3468f2f099bb6330d93c6960f4f41ca04d3057d7a0ba4b574c6168dc553ad1",
+  "src/tamper.mjs": "6e0289df2d96457b7d53b2517d9e8e8a5768a74403e8c7845ba09b685fd16163",
+  "src/wots.mjs": "34c97f6cae4422d04dff0f63e4ce824459255c34010092d30621272c1b327aa6",
+  "CLAIMS2.md": "a54721d6da3428a7e3fdea6f98ba4508a826b829de18596c4ccb10e920d6afbc",
+  "scripts/run2.mjs": "03aced37b1c8bf0d68bc69c9163c376d6c0e76483e2a978c0326a1071e7baa25",
+  "vendor/light/sha256.mjs": "cf60afffd36df071b277da214ed61a7b3f4923e443bfadb06656bb7da4756bc1"
+ }
+}
