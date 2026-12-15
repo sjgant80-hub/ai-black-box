@@ -35,7 +35,7 @@ export function rewrite(line, from) {
 }
 // body(src, file) → the module as page code, and the names it exports
 export function body(src, file) {
-  const names = [...LF(src).matchAll(/^export (?:async )?(?:function|const|let|class) (\w+)/gm)].map((m) => m[1]);
+  const names = [...LF(src).matchAll(/^export (?:async )?(?:function\*?|const|let|class) (\w+)/gm)].map((m) => m[1]);
   const code = LF(src).split('\n').filter((l) => !l.startsWith('export default ')).map((l) => rewrite(l, file) ?? l).join('\n').replace(/^export /gm, '').trim();
   return { code, names };
 }

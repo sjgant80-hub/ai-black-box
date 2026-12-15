@@ -24,6 +24,8 @@ jobs:
         run: node scripts/run.mjs --check
       - name: round two, made again from its committed tape with no model, is the committed run
         run: node scripts/run2.mjs --check
+      - name: the erasure run, made again with no model, is the committed run
+        run: node scripts/run3.mjs --check
       - name: the committed gate record lists every gated file, each CLEAN
         run: node scripts/gates.mjs --record
       - name: the gated files, for the mutation gate below

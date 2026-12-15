@@ -173,7 +173,7 @@ function erForget() {
   ER.ring = ERASE.forget(ER.ring, ER.ref);
   ER.receipt = ERASE.erasureReceipt({ ref: ER.ref, log: ER.rec.log, seed: `page|erase|${ER.inc.id}`, at: 'T+09:00' });
   const v = RECORD.verifyLog(ER.rec.log, ER.rec.anchor), r = ERASE.reveal(erD3().body.knew.summary, ER.ring);
-  $('erOut').innerHTML = `The customer's key is gone. The record is not touched: ${tick(v.ok)} still ${esc(v.verdict)}, ${ER.rec.anchor.head === ER.head ? 'the same head' : 'a different head'}. Opened now (${r.opened} opened, ${r.unreadable} not): <code>${esc(short(r.value, 170))}</code>`;
+  $('erOut').innerHTML = `The customer's key is gone. The record is not touched: ${tick(v.ok)} still ${esc(v.verdict)}, ${ER.rec.anchor.head === ER.head ? 'the same head' : 'a different head'}. Opened now (${r.opened} opened, ${r.unreadable} not; each unreadable one is shown as ‹erased›): <code>${esc(short(r.value.replace(/\[\[e1\.[^\]]+\]\]/g, '‹erased›'), 200))}</code>`;
 }
 function erCheck() {
   if (!erNeed('erased')) return;

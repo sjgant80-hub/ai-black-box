@@ -18,7 +18,7 @@ another, and finds which instruction, memory or permission caused a bad decision
 | **made-up incidents only** | every agent, customer and amount is invented; a run on a real customer's agent or data waits for Simon Gant's seal and has not been made |
 
 Every number is made again from `data/tape.json` and `data/tape2.json` with no model (`node scripts/run.mjs --check` and `node scripts/run2.mjs --check`), and the erasure run from nothing (`node scripts/run3.mjs --check`): CI and the page do all three.
-Mutation gate: 360 of 360 mutants killed over 12 files, nothing baselined.
+Mutation gate: 473 of 473 mutants killed over 15 files, nothing baselined.
 
 The live page explains itself: what it is, start here, how it works (one real recorded and replayed bank incident), the blueprint organ by organ, adoption by sector and the roll-out, a white paper, the full brochure (every role, the EU AI Act, data protection, a security questionnaire answered straight, risks, a calculator that uses only your own numbers) and a simulated buyer walkthrough with every gap it found.
 
