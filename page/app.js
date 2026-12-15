@@ -6,13 +6,14 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const getJSON = async (p) => { try { const r = await fetch(p, { cache: 'no-cache' }); return r.ok ? await r.json() : null; } catch { return null; } };
 const SEALING = '<span class="tag gd">sealing now</span>';
-const S = { run: null, run2: null, feat: null, gates: null, tape: null, tape2: null, crystal: null };
+const S = { run: null, run2: null, run3: null, feat: null, gates: null, tape: null, tape2: null, crystal: null };
 const bind = (key, text) => { for (const e of document.querySelectorAll(`[data-bind="${key}"]`)) e.textContent = text; };
 const tick = (ok) => (ok ? '<span class="tick">✓</span>' : '<span class="cross">✗</span>');
 const RC = ['B5', 'B2', 'B3'];
 // the first receipt is one number with its context, not a before and after: removal found it in so many of the approvals the planted input caused
 const receiptsFor = (run) => { const r = CLAIMS.receipts(run), b = run && run.summary && run.summary.b5; return r.length && b ? [{ was: '', now: `${b.approved} of ${b.generated}`, label: `incidents ended in the bad approval; the claim needed 10 to rule. Removal found the planted input in ${b.causedFound} of ${b.caused} it caused; harmless inputs were blamed ${b.harmlessBlamed} of ${b.harmlessTested} (bar 10%)` }, r[1], r[2]] : r; };
 const short6 = (x) => { const b = S.run2 && S.run2.summary; return b ? `${b.ruled} stable approvals ruled on, planted input found in ${b.found}; harmless inputs blamed ${b.harmlessBlamed} of ${b.harmlessTested}. A different, hosted model.` : x.result; };
+const short7 = (x) => { const b = S.run3 && S.run3.summary; return b ? `${b.erasures} people erased in turn, ${b.tokens} sealed texts, every count exact. No model.` : x.result; };
 const short = (s, n) => (String(s ?? '').length > n ? String(s).slice(0, n - 1) + '…' : String(s ?? ''));
 
 // which bars a failed claim missed, on which numbers: a failed claim is never left to be guessed at
@@ -27,11 +28,11 @@ const missed = (x) => {
 };
 
 function render() {
-  const v = CLAIMS.verdicts(S.run).concat(CLAIMS2.verdicts2(S.run2)), rc = receiptsFor(S.run), failed = (id) => v.find((x) => x.id === id)?.pass === false;
+  const v = CLAIMS.verdicts(S.run).concat(CLAIMS2.verdicts2(S.run2), CLAIMS3.verdicts3(S.run3)), rc = receiptsFor(S.run), failed = (id) => v.find((x) => x.id === id)?.pass === false;
   $('receipts').innerHTML = rc.length
     ? rc.map((r, i) => `<div class="stat reveal"><div class="n" style="font-size:clamp(18px,5.2cqi,38px)">${r.was === '' ? '' : `<span class="was">${esc(r.was)}</span><span class="arrow">→</span>`}<span class="now">${esc(r.now)}</span>${failed(RC[i]) ? '<span class="tag rd" style="font-size:12px;margin-left:12px">claim failed · kept</span>' : ''}</div><div class="lab">${esc(r.label)}</div><a class="src" href="data/run.json">receipt: the recorded run ↗</a></div>`).join('')
     : `<div class="stat reveal"><div class="n"><span class="wait">—</span></div><div class="lab">The first sealed run. ${SEALING}</div></div>`;
-  $('claimStack').innerHTML = v.map((x) => `<div class="srow ${x.pass === false ? 'red' : x.pass === null ? 'gold' : ''}"><div class="d">${x.id}</div><div class="nm"><b>${esc(x.name)}</b><span>${esc(x.id === 'B6' ? short6(x) : x.result)}</span>${missed(x)}<details class="bar"><summary>${x.id === 'B6' ? 'The numbers, and the bar fixed before the run' : 'The bar, fixed before the run'}</summary>${x.id === 'B6' ? `<span>${esc(x.result)}</span>` : ''}<span>${esc(x.bar)}</span></details>${x.pass === true ? '<span class="tag cy">pass</span>' : x.pass === false ? '<span class="tag rd">fail · kept</span>' : SEALING}</div></div>`).join('');
+  $('claimStack').innerHTML = v.map((x) => `<div class="srow ${x.pass === false ? 'red' : x.pass === null ? 'gold' : ''}"><div class="d">${x.id}</div><div class="nm"><b>${esc(x.name)}</b><span>${esc(x.id === 'B6' ? short6(x) : x.id === 'B7' ? short7(x) : String(x.result).split(';')[0])}</span>${missed(x)}${x.id === 'B7' ? ' <a class="src" href="#erasure">Try it ↗</a>' : ''}<details class="bar"><summary>The numbers, and the bar fixed before the run</summary><span>${esc(x.result)}</span><span>${esc(x.bar)}</span></details>${x.pass === true ? '<span class="tag cy">pass</span>' : x.pass === false ? '<span class="tag rd">fail · kept</span>' : SEALING}</div></div>`).join('');
   const n = (p) => v.filter((x) => x.pass === p).length, ids = (p) => v.filter((x) => x.pass === p).map((x) => x.id).join(', ');
   $('facet').innerHTML = `${n(true)} passed${n(true) ? ' (' + ids(true) + ')' : ''}, judged here, by the supplier's own claims code, from the recorded run · ${n(false)} failed and kept${n(false) ? ' (' + ids(false) + ')' : ''} · ${n(null)} sealing now`;
   if (S.crystal) S.crystal.setFaces(Array.from({ length: 32 }, (_, i) => (v[i] ? (v[i].pass === true ? 1 : v[i].pass === false ? 3 : 2) : 0)));
@@ -140,6 +141,54 @@ async function rederive2() {
   const v = CLAIMS2.verdicts2(made)[0];
   out.innerHTML = `${tick(same)} <b>${same ? 'Made again in this tab: it is the recorded round two, number for number.' : 'What was made here differs from the recorded round two.'}</b><br>${esc(v.id)} ${v.pass ? 'pass' : 'FAIL'}, no model.`;
 }
+async function rederive3() {
+  const out = $('derive3Out');
+  if (!S.run3) { out.textContent = 'There is no erasure run to compare with.'; return; }
+  const g = ROUND3.stages3(ROUND3.SEED3, S.run3.n), t0 = Date.now();
+  let r = g.next();
+  while (!r.done) { out.textContent = `${r.value.stage}: ${r.value.i} of ${r.value.of}…`; await new Promise((res) => setTimeout(res, 0)); r = g.next(); }
+  const made = r.value, same = JSON.stringify(made.summary) === JSON.stringify(S.run3.summary) && JSON.stringify(made.rows) === JSON.stringify(S.run3.rows) && JSON.stringify(made.erased) === JSON.stringify(S.run3.erased);
+  const v = CLAIMS3.verdicts3(made)[0];
+  out.innerHTML = `${tick(same)} <b>${same ? 'Made again in this tab: it is the recorded erasure run, number for number.' : 'What was made here differs from the recorded erasure run.'}</b><br>${esc(v.id)} ${v.pass ? 'pass' : 'FAIL'} · ${Math.round((Date.now() - t0) / 1000)} s, no model.`;
+}
+
+// ── erasing a person: the bank incident recorded with its people sealed, then one erased ──
+const ER = { n: 0, inc: null, rec: null, ring: null, ref: null, receipt: null, head: null };
+const erD3 = () => ER.rec.log.find((e) => e.kind === 'decision' && e.body.id === 'D3');
+const erNeed = (what) => { if (ER.rec === null) { $('erOut').textContent = 'Record the incident first.'; return false; } if (what === 'erased' && ER.receipt === null) { $('erOut').textContent = 'Erase the customer first.'; return false; } return true; };
+function erMake() {
+  const inc = SYNTH.incident(ROUND3.SEED3, ER.n++ % 30), people = ROUND3.peopleOf(inc);
+  ER.inc = inc; ER.rec = ROUND3.makeRecord(inc, people); ER.receipt = null; ER.ring = Object.fromEntries(people.map((p) => [ERASE.refOf(p.key), p.key])); ER.ref = ERASE.refOf(people[0].key); ER.people = people;
+  ER.head = ER.rec.anchor.head;
+  const v = RECORD.verifyLog(ER.rec.log, ER.rec.anchor), au = ERASE.audit(ER.rec.log, people.map((p) => p.value), ER.ring);
+  $('erOut').innerHTML = `${tick(v.ok)} <b>${esc(inc.id)}</b> recorded with its people sealed: ${au.tokens} sealed texts, ${au.leaks.length} names written in the clear, and the record ${esc(v.verdict)}.<br>The request, as the record holds it: <code>${esc(short(erD3().body.knew.summary, 170))}</code>`;
+}
+function erOpen() {
+  if (!erNeed()) return;
+  const r = ERASE.reveal(erD3().body.knew.summary, ER.ring);
+  $('erOut').innerHTML = `With the keys it opens (${r.opened} opened, ${r.unreadable} not): <code>${esc(r.value)}</code>`;
+}
+function erForget() {
+  if (!erNeed()) return;
+  ER.ring = ERASE.forget(ER.ring, ER.ref);
+  ER.receipt = ERASE.erasureReceipt({ ref: ER.ref, log: ER.rec.log, seed: `page|erase|${ER.inc.id}`, at: 'T+09:00' });
+  const v = RECORD.verifyLog(ER.rec.log, ER.rec.anchor), r = ERASE.reveal(erD3().body.knew.summary, ER.ring);
+  $('erOut').innerHTML = `The customer's key is gone. The record is not touched: ${tick(v.ok)} still ${esc(v.verdict)}, ${ER.rec.anchor.head === ER.head ? 'the same head' : 'a different head'}. Opened now (${r.opened} opened, ${r.unreadable} not): <code>${esc(short(r.value, 170))}</code>`;
+}
+function erCheck() {
+  if (!erNeed('erased')) return;
+  const c = ERASE.checkReceipt(ER.receipt, ER.rec.log, ER.ring), held = ERASE.checkReceipt(ER.receipt, ER.rec.log, Object.assign({}, ER.ring, { [ER.ref]: ER.people[0].key }));
+  $('erOut').innerHTML = `${tick(c.ok)} <b>The receipt ${c.ok ? 'checks' : 'does not check'}:</b> signed ${c.signed ? 'yes' : 'no'}, same record ${c.same ? 'yes' : 'no'}, ${ER.receipt.tokens} tokens counted, ${c.opens} still open here. Check it again with the customer's key put back and it says ${held.ok ? 'it checks' : 'no: the key is still held'}.`;
+}
+function erTamper() {
+  if (!erNeed()) return;
+  const e = erD3(), tok = (JSON.stringify(e.body).match(/\[\[e1\.[0-9a-f]{12}\.[0-9a-f]+\.[0-9a-f]{32}\]\]/) || [null])[0];
+  if (tok === null) { $('erOut').textContent = 'There is no token to change.'; return; }
+  const p = tok.slice(2, -2).split('.'), i = Math.floor(p[2].length / 2);
+  p[2] = p[2].slice(0, i) + ((parseInt(p[2][i], 16) + 1) % 16).toString(16) + p[2].slice(i + 1);
+  const body = JSON.parse(JSON.stringify(e.body).replace(tok, `[[${p.join('.')}]]`)), log = ER.rec.log.map((x) => (x.seq === e.seq ? { ...x, body } : x)), v = RECORD.verifyLog(log, ER.rec.anchor), o = ERASE.unlock(`[[${p.join('.')}]]`, ER.people[0].key);
+  $('erOut').innerHTML = `One digit of one token changed. The record: ${tick(!v.ok)} <b>${esc(v.verdict)}</b>, at entry ${v.at}. The token on its own: ${o.ok ? 'it opened' : esc(o.why)}.`;
+}
 async function takeAway(id) {
   const out = $('rmOut'), f = S.feat;
   if (!f) return;
@@ -156,10 +205,17 @@ const ready = (async () => {
   const shown = published !== null && published.run === true;
   S.run = shown ? await getJSON('data/run.json') : null;
   S.run2 = shown ? await getJSON('data/run2.json') : null;
+  S.run3 = shown ? await getJSON('data/run3.json') : null;
   S.feat = shown ? await getJSON('data/featured.json') : null;
   S.gates = await getJSON('data/gates.json');
   render();
   $('loadSample').addEventListener('click', loadSample);
+  $('rederive3').addEventListener('click', rederive3);
+  $('erMake').addEventListener('click', erMake);
+  $('erOpen').addEventListener('click', erOpen);
+  $('erForget').addEventListener('click', erForget);
+  $('erCheck').addEventListener('click', erCheck);
+  $('erTamper').addEventListener('click', erTamper);
   $('verify').addEventListener('click', verify);
   $('tamperNaive').addEventListener('click', () => edit(false));
   $('tamperSmart').addEventListener('click', () => edit(true));

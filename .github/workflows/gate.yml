@@ -18,6 +18,8 @@ jobs:
         run: node scripts/seal.mjs --check
       - name: nothing sealed for round two has changed
         run: node scripts/seal2.mjs --check
+      - name: nothing sealed for erasure has changed
+        run: node scripts/seal3.mjs --check
       - name: the sealed run, made again from the committed tape with no model, is the committed run
         run: node scripts/run.mjs --check
       - name: round two, made again from its committed tape with no model, is the committed run
