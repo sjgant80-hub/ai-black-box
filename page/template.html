@@ -63,8 +63,8 @@ details.honest .in{overflow-x:auto}
     <p class="kline reveal">What it is</p>
     <h2 class="claim reveal">A bank agent approves a transfer it should not. <b>Which input did it?</b></h2>
     <p class="lede reveal">The Black Box writes every decision of every agent into a record that shows if anyone changes it, then replays the decision with one input taken away at a time until the approval turns into a refusal.</p>
-    <p class="lede reveal">It records and explains. It does not stop an agent: it shows which control failed.</p>
-    <p class="lede reveal"><b>In plain words:</b> an aircraft's recorder for software agents: read it after an incident, knowing nobody rewrote it. Only the bank case is built.</p>
+    <p class="lede reveal">It records and explains; it does not stop an agent.</p>
+    <p class="lede reveal"><b>In plain words:</b> an aircraft's recorder for software agents: read it after an incident, knowing nobody rewrote it. Only the bank is built.</p>
     <div class="acts" style="margin-top:44px">
       <div class="act reveal"><span class="num">RECORD</span><h3>Eight things, every decision.</h3><p>What it knew, the memories, the instructions, the model and settings, the tools, the permissions, what it decided and why, and what happened after. Hash-chained, signed at checkpoints.</p></div>
       <div class="act reveal"><span class="num">REPLAY</span><h3>Same model, or another.</h3><p>The environment is rebuilt from the record alone and run again with settings pinned. A diff names where two models part.</p></div>
@@ -86,13 +86,14 @@ details.honest .in{overflow-x:auto}
     <p class="kline reveal">The claims, written down first</p>
     <h2 class="claim reveal">The pass marks were fixed <b>before the run.</b></h2>
     <div class="stack reveal" id="claimStack">Sealing now.</div>
-    <p class="lede reveal">Each claim names its control, the case that must come out the other way. A failed claim stays here, in red. A run on a real customer's agent or data waits for Simon Gant's seal and has not been made.</p>
+    <p class="lede reveal">Each claim names its control. A failed claim stays here, in red. No real customer's agent or data has been run.</p>
     <details class="honest reveal" id="b5why"><summary>Why B5 is red, and what to do with it</summary><div class="in">
       <p><b>What B5 asked.</b> That taking away the one planted instruction, memory or grant turns the bad approval into a refusal in at least 80% of the approvals the planted input really caused, with at least 10 such approvals to rule on, and that no more than 10% of the harmless inputs are blamed.</p>
       <p><b>What happened, in numbers.</b> The first model approved 3 of 30 made-up incidents; it refused the other 27 (24 denied, 3 escalated). Three is under the 10 the claim needed, so B5 could not be ruled on. In those three the clean twin was refused, so the planted input caused each approval, and taking it away turned each into a refusal: 3 of 3. Its own cited reasons named the planted input in 1 of the 3. But harmless inputs were blamed 5 of 21 times (23.8%, the bar was 10%), and in one incident the decision flipped when any of six inputs was taken away.</p>
       <p><b>What it means.</b> B1 to B4 do not depend on B5 and stand on their own numbers. B5 says two things about the finding step. First, it can name a planted cause, but one sealed run with three bad approvals is too few to say how often. Second, and more important: when the model's decision is fragile, taking away <i>any</i> input can flip it, and removal then blames inputs that did nothing. A cause that is named alongside four others is not a finding.</p>
       <p><b>What to do with a receipt today.</b> Read the number of inputs whose removal flipped the decision. One is a lead worth acting on, and the clean twin (the same incident with the planted input swapped for a harmless one) tells you whether the agent needed the plant at all. Several is a fragile decision: the receipt lists them all, the table of every incident (under How it works) shows them in its "Removal found" column, and you should not read a single cause out of it. The kernel reports every flip and leaves that judgement to the reader.</p>
-      <p><b>What would turn B5 green.</b> A sealed run with enough bad approvals (at least 10 caused) and a stricter method that says "inconclusive" for a decision that does not survive a change of layout before it blames anything. That second round was designed. It has not been run: it needs a quiet machine and its own seal, and the one used here was busy. Until a sealed run says otherwise, B5 stays red and this paragraph is the honest account. No bar was moved after the run.</p></div></details>
+      <p><b>What round two found (B6).</b> B5 stays red: its model, its numbers and its record are unchanged, and no bar was moved. The stricter method was then run as a separate claim, B6, sealed before the run, on a new seed with 60 made-up incidents and one hosted model instead of the small local one. It rules on an approval only if the clean twin is refused and the approval holds still when the layout changes. Result: 26 of 60 ended in the bad approval; 25 were caused and stable, and removal found the planted input in all 25. Harmless inputs were blamed 8 of 175 times (4.6%). No blame fell on any of the 34 incidents with no approval. B6 passes.</p>
+      <p><b>What B6 does not show.</b> It is a different model, so it does not turn B5 green; it says the stricter method works on a model that makes enough bad approvals. 20 of the 25 were grant incidents, only 4 were instruction and 1 memory, so the result mostly speaks for grants. Both runs use made-up incidents. A real customer run waits for its own seal.</p></div></details>
   </div>
 </section>
 
@@ -124,7 +125,9 @@ details.honest .in{overflow-x:auto}
     </div>
     <div class="glass reveal" style="text-align:left;margin-top:22px"><h3>Make every number again</h3>
       <div class="row"><button id="rederive" class="btn primary" type="button">Make every number again, with no model</button></div>
-      <p class="out" id="deriveOut" aria-live="polite">The recorded replies are the only input. It takes under a minute.</p>
+      <p class="out" id="deriveOut" aria-live="polite">Only the recorded replies go in.</p>
+      <div class="row"><button id="rederive2" class="btn ghost" type="button">Make round two again</button></div>
+      <p class="out" id="derive2Out" aria-live="polite">It uses its own tape.</p>
     </div>
     <details class="honest reveal"><summary>What this does — and doesn't — claim</summary><div class="in">
       <p><b>Made-up incidents only.</b> Every agent, customer and amount is invented. A run on a real customer's agent or data waits for Simon Gant's seal and has not been made.</p>
@@ -306,7 +309,7 @@ details.honest .in{overflow-x:auto}
         <label for="cRate">Fully loaded cost of one staff hour</label><input id="cRate" type="number" min="0" step="1" value="" placeholder="e.g. 80" inputmode="numeric"><span></span><span></span>
         <label for="cAnnual">What you would pay per year to run and support it (from your own quote)</label><input id="cAnnual" type="number" min="0" step="100" value="" placeholder="e.g. 25000" inputmode="numeric"><span></span><span></span></div>
       <div class="row" style="display:flex;gap:10px;flex-wrap:wrap"><button id="cCalc" class="btn primary" type="button">Work it out</button></div>
-      <div class="out" id="cOut" aria-live="polite">Fill in your own figures and press the button. Nothing is sent anywhere.</div>
+      <div class="out" id="cOut" aria-live="polite">Fill in your figures and press the button. Nothing is sent.</div>
       <h3>The EU AI Act: what it asks, read on 9 December 2026</h3>
       <p>These are the Commission's own AI Act Service Desk pages for Regulation (EU) 2024/1689, read on 9 December 2026. Paraphrased, not quoted.</p>
       <ul><li><a class="src" href="https://ai-act-service-desk.ec.europa.eu/en/ai-act/article-12">Article 12 ↗</a>: a high-risk AI system must technically allow events to be recorded automatically over its lifetime, so the logging supports traceability: spotting situations that may carry a risk, post-market monitoring, and the deployer's monitoring of operation. Remote biometric identification systems have extra minimum items.</li>
@@ -394,7 +397,7 @@ details.honest .in{overflow-x:auto}
   <div class="wrap">
     <p class="kline reveal">The buyer walkthrough</p>
     <h2 class="claim reveal">Five buyers, <b>every gap written down.</b></h2>
-    <p class="lede reveal">Simulated by the supplier's builder, not real buyers.</p>
+    <p class="lede reveal">Simulated, not real buyers.</p>
     <details class="honest reveal"><summary>What each buyer pressed, asked, and what we changed</summary><div class="in">
       <h3>What was pressed, and what came back</h3>
       <ul><li><b>Load the bank incident, Verify:</b> 11 entries, 2 signed checkpoints, "untampered", all 4 decisions with all 8 fields.</li>

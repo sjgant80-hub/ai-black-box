@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 export const KERNELS = [
   // the house kit (the crystal and the motion), as vendored, then this repository's own kernels
   ['CRYSTAL', 'vendor/house/crystal.js'], ['HOUSE', 'vendor/house/house.js'], ['SHA256', 'vendor/light/sha256.mjs'], ['HASH', 'src/hash.mjs'], ['WOTS', 'src/wots.mjs'], ['RECORD', 'src/record.mjs'],
-  ['FORENSICS', 'src/forensics.mjs'], ['TAMPER', 'src/tamper.mjs'], ['SYNTH', 'src/synth.mjs'], ['RUN', 'src/run.mjs'], ['CLAIMS', 'src/claims.mjs'], ['COST', 'src/cost.mjs'],
+  ['FORENSICS', 'src/forensics.mjs'], ['TAMPER', 'src/tamper.mjs'], ['SYNTH', 'src/synth.mjs'], ['RUN', 'src/run.mjs'], ['CLAIMS', 'src/claims.mjs'], ['COST', 'src/cost.mjs'], ['ROUND2', 'src/round2.mjs'], ['CLAIMS2', 'src/claims2.mjs'],
 ];
 // what bake() writes into the page: these ids, and every data-bind
 export const BAKED = ['facet', 'receipts', 'claimStack', 'incident', 'allRows'];

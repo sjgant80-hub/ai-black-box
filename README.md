@@ -13,10 +13,11 @@ another, and finds which instruction, memory or permission caused a bad decision
 | **B3 reproducible replay** | PASS: the prompt rebuilt from the record matched 30 of 30; pinned replays made the recorded decision 58 of 60 (96.7%), in the same words 51 of 60 (the model is not bit-for-bit deterministic); unpinned, 7 of 16 |
 | **B4 cross-model replay** | PASS: the models parted on 26 of 30; the diff report applied to model A's decision gave model B's on 30 of 30 |
 | **B5 root cause** | **FAIL, kept in red, and explained on the page** ("Why B5 is red, and what to do with it"). The first model approved only 3 of 30 incidents (the bar needed 10 to rule on). Removal found the planted input in all 3, but blamed harmless inputs 5 of 21 times (bar: 10%), and in one incident the decision flipped when any of six inputs was removed. No bar was moved after the run |
+| **B6 root cause, round two** | **PASS**, and a different claim from B5: sealed before the run (`SEAL2.json`, `CLAIMS2.md`), a new seed, 60 made-up incidents, one hosted model instead of the small local one, and a stricter method (an approval is ruled on only if the clean twin is refused and it holds when the layout changes). 26 of 60 ended in the bad approval; 25 were caused and stable, removal found the planted input in all 25; harmless inputs blamed 8 of 175 (4.6%; bar 10%); no blame on 34 of 34 incidents with no approval. It does not turn B5 green. 20 of the 25 were grant incidents (4 instruction, 1 memory), so it speaks mostly for grants |
 | **made-up incidents only** | every agent, customer and amount is invented; a run on a real customer's agent or data waits for Simon Gant's seal and has not been made |
 
-Every number is made again from `data/tape.json` with no model (`node scripts/run.mjs --check`, run by CI and by the page).
-Mutation gate: 322 of 322 mutants killed over 10 files, nothing baselined.
+Every number is made again from `data/tape.json` and `data/tape2.json` with no model (`node scripts/run.mjs --check` and `node scripts/run2.mjs --check`, run by CI and by the page).
+Mutation gate: 360 of 360 mutants killed over 12 files, nothing baselined.
 
 The live page explains itself: what it is, start here, how it works (one real recorded and replayed bank incident), the blueprint organ by organ, adoption by sector and the roll-out, a white paper, the full brochure (every role, the EU AI Act, data protection, a security questionnaire answered straight, risks, a calculator that uses only your own numbers) and a simulated buyer walkthrough with every gap it found.
 

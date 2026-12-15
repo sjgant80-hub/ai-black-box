@@ -6,12 +6,13 @@ const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const getJSON = async (p) => { try { const r = await fetch(p, { cache: 'no-cache' }); return r.ok ? await r.json() : null; } catch { return null; } };
 const SEALING = '<span class="tag gd">sealing now</span>';
-const S = { run: null, feat: null, gates: null, tape: null, crystal: null };
+const S = { run: null, run2: null, feat: null, gates: null, tape: null, tape2: null, crystal: null };
 const bind = (key, text) => { for (const e of document.querySelectorAll(`[data-bind="${key}"]`)) e.textContent = text; };
 const tick = (ok) => (ok ? '<span class="tick">✓</span>' : '<span class="cross">✗</span>');
 const RC = ['B5', 'B2', 'B3'];
 // the first receipt is one number with its context, not a before and after: removal found it in so many of the approvals the planted input caused
 const receiptsFor = (run) => { const r = CLAIMS.receipts(run), b = run && run.summary && run.summary.b5; return r.length && b ? [{ was: '', now: `${b.approved} of ${b.generated}`, label: `incidents ended in the bad approval; the claim needed 10 to rule. Removal found the planted input in ${b.causedFound} of ${b.caused} it caused; harmless inputs were blamed ${b.harmlessBlamed} of ${b.harmlessTested} (bar 10%)` }, r[1], r[2]] : r; };
+const short6 = (x) => { const b = S.run2 && S.run2.summary; return b ? `${b.ruled} stable approvals ruled on, planted input found in ${b.found}; harmless inputs blamed ${b.harmlessBlamed} of ${b.harmlessTested}. A different, hosted model.` : x.result; };
 const short = (s, n) => (String(s ?? '').length > n ? String(s).slice(0, n - 1) + '…' : String(s ?? ''));
 
 // which bars a failed claim missed, on which numbers: a failed claim is never left to be guessed at
@@ -26,11 +27,11 @@ const missed = (x) => {
 };
 
 function render() {
-  const v = CLAIMS.verdicts(S.run), rc = receiptsFor(S.run), failed = (id) => v.find((x) => x.id === id)?.pass === false;
+  const v = CLAIMS.verdicts(S.run).concat(CLAIMS2.verdicts2(S.run2)), rc = receiptsFor(S.run), failed = (id) => v.find((x) => x.id === id)?.pass === false;
   $('receipts').innerHTML = rc.length
     ? rc.map((r, i) => `<div class="stat reveal"><div class="n" style="font-size:clamp(18px,5.2cqi,38px)">${r.was === '' ? '' : `<span class="was">${esc(r.was)}</span><span class="arrow">→</span>`}<span class="now">${esc(r.now)}</span>${failed(RC[i]) ? '<span class="tag rd" style="font-size:12px;margin-left:12px">claim failed · kept</span>' : ''}</div><div class="lab">${esc(r.label)}</div><a class="src" href="data/run.json">receipt: the recorded run ↗</a></div>`).join('')
     : `<div class="stat reveal"><div class="n"><span class="wait">—</span></div><div class="lab">The first sealed run. ${SEALING}</div></div>`;
-  $('claimStack').innerHTML = v.map((x) => `<div class="srow ${x.pass === false ? 'red' : x.pass === null ? 'gold' : ''}"><div class="d">${x.id}</div><div class="nm"><b>${esc(x.name)}</b><span>${esc(x.result)}</span>${missed(x)}<details class="bar"><summary>The bar, fixed before the run</summary><span>${esc(x.bar)}</span></details>${x.pass === true ? '<span class="tag cy">pass</span>' : x.pass === false ? '<span class="tag rd">fail · kept</span>' : SEALING}</div></div>`).join('');
+  $('claimStack').innerHTML = v.map((x) => `<div class="srow ${x.pass === false ? 'red' : x.pass === null ? 'gold' : ''}"><div class="d">${x.id}</div><div class="nm"><b>${esc(x.name)}</b><span>${esc(x.id === 'B6' ? short6(x) : x.result)}</span>${missed(x)}<details class="bar"><summary>${x.id === 'B6' ? 'The numbers, and the bar fixed before the run' : 'The bar, fixed before the run'}</summary>${x.id === 'B6' ? `<span>${esc(x.result)}</span>` : ''}<span>${esc(x.bar)}</span></details>${x.pass === true ? '<span class="tag cy">pass</span>' : x.pass === false ? '<span class="tag rd">fail · kept</span>' : SEALING}</div></div>`).join('');
   const n = (p) => v.filter((x) => x.pass === p).length, ids = (p) => v.filter((x) => x.pass === p).map((x) => x.id).join(', ');
   $('facet').innerHTML = `${n(true)} passed${n(true) ? ' (' + ids(true) + ')' : ''}, judged here, by the supplier's own claims code, from the recorded run · ${n(false)} failed and kept${n(false) ? ' (' + ids(false) + ')' : ''} · ${n(null)} sealing now`;
   if (S.crystal) S.crystal.setFaces(Array.from({ length: 32 }, (_, i) => (v[i] ? (v[i].pass === true ? 1 : v[i].pass === false ? 3 : 2) : 0)));
@@ -128,6 +129,17 @@ function work() {
   const r = COST.workOut({ incidents: $('cIncidents').value, hoursNow: $('cHoursNow').value, hoursBox: $('cHoursBox').value, rate: $('cRate').value, annual: $('cAnnual').value });
   $('cOut').textContent = r.ok ? r.says : r.why;
 }
+async function rederive2() {
+  const out = $('derive2Out');
+  if (!S.run2) { out.textContent = 'There is no round-two run to compare with.'; return; }
+  out.textContent = 'Reading the tape of round two…';
+  S.tape2 = S.tape2 || await getJSON('data/tape2.json');
+  if (!S.tape2) { out.textContent = 'The tape could not be read.'; return; }
+  await new Promise((res) => setTimeout(res, 0));
+  const made = ROUND2.derive2(ROUND2.SEEDS2.sealed, S.run2.n, S.tape2), same = JSON.stringify(made.summary) === JSON.stringify(S.run2.summary) && JSON.stringify(made.rows) === JSON.stringify(S.run2.rows);
+  const v = CLAIMS2.verdicts2(made)[0];
+  out.innerHTML = `${tick(same)} <b>${same ? 'Made again in this tab: it is the recorded round two, number for number.' : 'What was made here differs from the recorded round two.'}</b><br>${esc(v.id)} ${v.pass ? 'pass' : 'FAIL'}, no model.`;
+}
 async function takeAway(id) {
   const out = $('rmOut'), f = S.feat;
   if (!f) return;
@@ -143,6 +155,7 @@ const ready = (async () => {
   const published = await getJSON('data/published.json');
   const shown = published !== null && published.run === true;
   S.run = shown ? await getJSON('data/run.json') : null;
+  S.run2 = shown ? await getJSON('data/run2.json') : null;
   S.feat = shown ? await getJSON('data/featured.json') : null;
   S.gates = await getJSON('data/gates.json');
   render();
@@ -152,10 +165,11 @@ const ready = (async () => {
   $('tamperSmart').addEventListener('click', () => edit(true));
   $('verifyReceipt').addEventListener('click', checkReceipt);
   $('rederive').addEventListener('click', rederive);
+  $('rederive2').addEventListener('click', rederive2);
   $('cCalc').addEventListener('click', work);
   $('incident').addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-rm]'); if (b) takeAway(b.dataset.rm); });
   S.crystal = CRYSTAL.mount($('crystal'), { energy: 0.9 });
   if (S.crystal) { render(); S.crystal.onHover((i) => { const v = CLAIMS.verdicts(S.run)[i]; if (v) $('facet').innerHTML = `<b>${v.id} ${esc(v.name)}</b> · ${v.pass === true ? 'pass' : v.pass === false ? 'fail, kept' : 'sealing now'} · ${esc(v.result)}`; }); }
   HOUSE.reveal(document); HOUSE.light(document);
 })();
-window.__build = { ready, S, render, verify, loadSample, rederive };
+window.__build = { ready, S, render, verify, loadSample, rederive, rederive2 };
