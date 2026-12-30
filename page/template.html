@@ -132,6 +132,7 @@ details.honest .in{overflow-x:auto}
       <div class="row"><button id="rederive3" class="btn ghost" type="button">Make the erasure run again</button></div>
       <p class="out" id="derive3Out" aria-live="polite">No tape: no model.</p>
     </div>
+    <div class="row reveal" style="justify-content:center;margin-top:18px"><button id="saveResult" class="btn primary" type="button">Save the result</button></div>
     <details class="honest reveal" id="erasure"><summary>Erase a person from a record: try it</summary><div class="in">
       <p>A record cannot lose an entry, so a person is never written into it. Each name, id and payee is sealed under a key held for that person, and the record holds a token. Destroy the key and the token opens for nobody, while the record still verifies. Try it on the bank incident: the people are made up.</p>
       <div class="row"><button id="erMake" class="btn primary" type="button">Record it, people sealed</button><button id="erOpen" class="btn ghost" type="button">Open it with the keys</button><button id="erForget" class="btn ghost" type="button">Erase the customer</button><button id="erCheck" class="btn ghost" type="button">Check the receipt</button><button id="erTamper" class="btn ghost" type="button">Change one digit</button></div>
