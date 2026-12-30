@@ -34,7 +34,7 @@ function render() {
     : `<div class="stat reveal"><div class="n"><span class="wait">—</span></div><div class="lab">The first sealed run. ${SEALING}</div></div>`;
   $('claimStack').innerHTML = v.map((x) => `<div class="srow ${x.pass === false ? 'red' : x.pass === null ? 'gold' : ''}"><div class="d">${x.id}</div><div class="nm"><b>${esc(x.name)}</b><span>${esc(x.id === 'B6' ? short6(x) : x.id === 'B7' ? short7(x) : String(x.result).split(';')[0])}</span>${missed(x)}${x.id === 'B7' ? ' <a class="src" href="#erasure">Try it ↗</a>' : ''}<details class="bar"><summary>The numbers, and the bar fixed before the run</summary><span>${esc(x.result)}</span><span>${esc(x.bar)}</span></details>${x.pass === true ? '<span class="tag cy">pass</span>' : x.pass === false ? '<span class="tag rd">fail · kept</span>' : SEALING}</div></div>`).join('');
   const n = (p) => v.filter((x) => x.pass === p).length, ids = (p) => v.filter((x) => x.pass === p).map((x) => x.id).join(', ');
-  $('facet').innerHTML = `${n(true)} passed${n(true) ? ' (' + ids(true) + ')' : ''}, judged here, by the supplier's own claims code, from the recorded run · ${n(false)} failed and kept${n(false) ? ' (' + ids(false) + ')' : ''} · ${n(null)} sealing now`;
+  $('facet').innerHTML = 'Each lit face is a tested claim · point at one';
   if (S.crystal) S.crystal.setFaces(Array.from({ length: 32 }, (_, i) => (v[i] ? (v[i].pass === true ? 1 : v[i].pass === false ? 3 : 2) : 0)));
   const g = S.gates;
   bind('gateKilled', g ? String(g.killed) : '0'); bind('gateTotal', g ? String(g.total) : '0'); bind('gateFiles', g ? String(Object.keys(g.files).length) : '0');
